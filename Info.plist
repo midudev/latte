@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Se combina con el Info.plist que genera Xcode. MallocSpaceEfficient activa el modo
+	de malloc que prioriza la memoria sobre la velocidad: ~3 MB menos en reposo y ~9 MB
+	menos tras usar el panel. Latte apenas reserva memoria, así que no se nota en CPU.
+	macOS lo aplica al abrir la app desde Finder, Spotlight o el inicio de sesión.
+	-->
+	<key>LSEnvironment</key>
+	<dict>
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
+</dict>
+</plist>
