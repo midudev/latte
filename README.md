@@ -45,6 +45,8 @@ Under the hood it uses the same IOKit assertions as `caffeinate` (check with `pm
 
 ## Install
 
-You need macOS 26 and Xcode 26. `make install` builds it, copies it to `/Applications`, opens it and adds it to your login items.
+Download the DMG from the [latest release](https://github.com/midudev/latte/releases/latest), open it and drag Latte to Applications. Requires macOS 26, on Apple silicon or Intel.
+
+To build it from source you need Xcode 26: `make install` builds it, copies it to `/Applications`, opens it and adds it to your login items.
 
 <sub>The video’s music uses samples from VCSL (CC0) and FluidR3_GM by Frank Wen (CC BY 3.0).</sub>

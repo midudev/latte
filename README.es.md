@@ -45,6 +45,8 @@ Por dentro usa las mismas aserciones de IOKit que `caffeinate` (compruébalo con
 
 ## Instalar
 
-Necesitas macOS 26 y Xcode 26. `make install` la compila, la copia a `/Applications`, la abre y la añade a los ítems de inicio de sesión.
+Descarga el DMG de la [última versión](https://github.com/midudev/latte/releases/latest), ábrelo y arrastra Latte a Aplicaciones. Necesitas macOS 26, en Apple silicon o Intel.
+
+Para compilarla tú necesitas Xcode 26: `make install` la compila, la copia a `/Applications`, la abre y la añade a los ítems de inicio de sesión.
 
 <sub>La música del vídeo usa muestras de VCSL (CC0) y de FluidR3_GM, de Frank Wen (CC BY 3.0).</sub>
