@@ -12,7 +12,7 @@ struct DurationGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Duración")
+            Text("Duration")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
@@ -26,29 +26,29 @@ struct DurationGrid: View {
                         if minutes == 0 {
                             Image(systemName: "infinity").fontWeight(.semibold)
                         } else {
-                            Text(label(minutes))
+                            Text(Format.duration(minutes: minutes))
                         }
                     }
-                    .help(minutes == 0 ? "Sin límite de tiempo" : "Durante \(Format.duration(minutes: minutes))")
+                    .help(minutes == 0 ? String(localized: "No time limit") : String(localized: "For \(Format.duration(minutes: minutes))"))
                 }
 
                 chip(isSelected: showsUntil || (wake.session != nil && wake.session?.preset == nil)) {
                     withAnimation(.spring(duration: 0.3)) { showsUntil.toggle() }
                 } label: {
-                    Text("Hasta…")
+                    Text("Until…")
                 }
-                .help("Hasta una hora concreta")
+                .help("Until a specific time")
             }
 
             if showsUntil {
                 HStack {
-                    Label("Hasta las", systemImage: "clock")
+                    Label("Until", systemImage: "clock")
                         .foregroundStyle(.secondary)
-                    DatePicker("Hora", selection: $untilDate, displayedComponents: .hourAndMinute)
+                    DatePicker("Time", selection: $untilDate, displayedComponents: .hourAndMinute)
                         .labelsHidden()
                         .datePickerStyle(.stepperField)
                     Spacer()
-                    Button("Activar") {
+                    Button("Start") {
                         wake.start(until: untilDate)
                         withAnimation(.spring(duration: 0.3)) { showsUntil = false }
                     }
@@ -62,10 +62,6 @@ struct DurationGrid: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-    }
-
-    private func label(_ minutes: Int) -> String {
-        minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h"
     }
 
     @ViewBuilder

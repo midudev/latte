@@ -86,9 +86,10 @@
 				};
 			};
 			buildConfigurationList = LA7E0000000000000000000A /* Build configuration list for PBXProject "Latte" */;
-			developmentRegion = es;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				es,
 				Base,
 			);
@@ -200,7 +201,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Latte;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Hecho con café y SwiftUI.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Made with coffee and SwiftUI.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -232,7 +233,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Latte;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Hecho con café y SwiftUI.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Made with coffee and SwiftUI.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

@@ -10,10 +10,10 @@ struct OLEDCard: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Salvapantallas", systemImage: "sparkles.tv")
+                Label("Screen saver", systemImage: "sparkles.tv")
                     .font(.callout.weight(.semibold))
                 Spacer()
-                Picker("Iniciar tras", selection: $preferences.oledDelay) {
+                Picker("Start after", selection: $preferences.oledDelay) {
                     ForEach(Preferences.oledDelayOptions, id: \.self) { seconds in
                         Text(OLEDCopy.delayLabel(seconds, system: wake.systemScreenSaverDelay)).tag(seconds)
                     }
@@ -25,17 +25,17 @@ struct OLEDCard: View {
 
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Mantener la pantalla encendida")
+                    Text("Keep display on")
                         .font(.callout)
                     Text(preferences.oledKeepDisplayOn
-                         ? "El salvapantallas se queda visible"
-                         : "Luego se apaga: lo ideal para OLED")
+                         ? "The screen saver stays visible"
+                         : "Then it turns off, ideal for OLED")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .contentTransition(.opacity)
                 }
                 Spacer(minLength: 0)
-                Toggle("Mantener la pantalla encendida", isOn: $preferences.oledKeepDisplayOn)
+                Toggle("Keep display on", isOn: $preferences.oledKeepDisplayOn)
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.small)
@@ -43,7 +43,7 @@ struct OLEDCard: View {
             }
 
             if wake.screenSaverNeverStarts {
-                Label("El salvapantallas de macOS está en «Nunca». Elige un tiempo arriba.",
+                Label("The macOS screen saver is set to “Never”. Choose a time above.",
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
@@ -52,7 +52,7 @@ struct OLEDCard: View {
             Button {
                 wake.screenSaver.start()
             } label: {
-                Label("Iniciar salvapantallas ahora", systemImage: "play.fill")
+                Label("Start screen saver now", systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
@@ -64,11 +64,11 @@ struct OLEDCard: View {
 
 enum OLEDCopy {
     static func delayLabel(_ seconds: Int, system: Int?) -> String {
-        guard seconds == 0 else { return "Tras \(Format.delay(seconds: seconds))" }
+        guard seconds == 0 else { return String(localized: "After \(Format.delay(seconds: seconds))") }
         switch system {
-        case .some(0): return "Como macOS (nunca)"
-        case .some(let value): return "Como macOS (\(Format.delay(seconds: value)))"
-        case .none: return "Como macOS"
+        case .some(0): return String(localized: "Same as macOS (never)")
+        case .some(let value): return String(localized: "Same as macOS (\(Format.delay(seconds: value)))")
+        case .none: return String(localized: "Same as macOS")
         }
     }
 }

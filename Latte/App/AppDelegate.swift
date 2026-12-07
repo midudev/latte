@@ -51,22 +51,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private var hudDetail: String {
-        guard wake.isActive else { return "Tu Mac puede dormir" }
+        guard wake.isActive else { return String(localized: "Your Mac can sleep") }
         if let remaining = wake.remaining {
             return "\(wake.mode.title) · \(Format.compact(remaining))"
         }
-        return "\(wake.mode.title) · sin límite"
+        return String(localized: "\(wake.mode.title) · no limit")
     }
 
     private func sessionEnded(_ reason: WakeController.EndReason) {
         switch reason {
         case .expired:
             guard preferences.notifyOnEnd else { return }
-            Notifier.shared.post(title: "Latte se ha terminado", body: "Tu Mac ya puede dormir con normalidad.")
+            Notifier.shared.post(
+                title: String(localized: "Latte session ended"),
+                body: String(localized: "Your Mac can sleep normally again.")
+            )
         case .lowBattery(let level):
             Notifier.shared.post(
-                title: "Latte en pausa",
-                body: "La batería ha bajado al \(level) %. Tu Mac vuelve a poder dormir."
+                title: String(localized: "Latte paused"),
+                body: String(localized: "Battery is down to \(level.formatted(.percent)). Your Mac can sleep again.")
             )
         }
     }

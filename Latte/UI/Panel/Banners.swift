@@ -12,13 +12,13 @@ struct Banners: View {
                         .resizable()
                         .frame(width: 22, height: 22)
                 } text: {
-                    Text("Activado automáticamente por **\(app.name)**")
+                    Text("Turned on automatically by **\(app.name)**")
                 }
             } else if wake.session == nil, !wake.suppressedTriggers.isEmpty, !wake.triggers.running.isEmpty {
                 banner(tint: .gray) {
                     Image(systemName: "pause.circle.fill").foregroundStyle(.secondary)
                 } text: {
-                    Text("Automatización en pausa hasta que cierres \(wake.triggers.running.map(\.name).joined(separator: ", "))")
+                    Text("Automation paused until you quit \(wake.triggers.running.map(\.name).formatted(.list(type: .and)))")
                 }
             }
 
@@ -33,15 +33,16 @@ struct Banners: View {
     }
 
     private func batteryMessage(level: Int) -> String? {
+        let level = level.formatted(.percent)
         if wake.pausedForBattery, !wake.isActive {
-            return "Latte se ha pausado: batería al \(level) %"
+            return String(localized: "Latte paused: battery at \(level)")
         }
         guard wake.isBatteryLow else { return nil }
         if wake.session != nil {
-            return "Batería al \(level) %: sigue activo porque lo has pedido tú"
+            return String(localized: "Battery at \(level): staying on because you asked")
         }
         if !wake.triggers.running.isEmpty {
-            return "Batería al \(level) %: tus apps no activarán Latte"
+            return String(localized: "Battery at \(level): your apps won’t turn Latte on")
         }
         return nil
     }

@@ -16,7 +16,7 @@ struct AutomationSettings: View {
                         Image(systemName: "app.dashed")
                             .font(.title2)
                             .foregroundStyle(.tertiary)
-                        Text("Añade apps como Keynote, Zoom o Final Cut y Latte se activará solo mientras estén abiertas.")
+                        Text("Add apps like Keynote, Zoom, or Final Cut, and Latte turns on automatically while they’re open.")
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
@@ -29,7 +29,7 @@ struct AutomationSettings: View {
                             .frame(width: 26, height: 26)
                         Text(app.name)
                         if wake.triggers.running.contains(app) {
-                            Text("Abierta")
+                            Text("Open")
                                 .font(.caption.weight(.medium))
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -44,7 +44,7 @@ struct AutomationSettings: View {
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
-                        .help("Quitar \(app.name)")
+                        .help("Remove \(app.name)")
                     }
                 }
 
@@ -52,12 +52,12 @@ struct AutomationSettings: View {
                     Button {
                         chooseApp()
                     } label: {
-                        Label("Añadir app…", systemImage: "plus")
+                        Label("Add app…", systemImage: "plus")
                     }
                     Spacer()
                     let suggestions = AppTriggerMonitor.suggestions(excluding: preferences.triggerApps)
                     if !suggestions.isEmpty {
-                        Menu("Sugerencias") {
+                        Menu("Suggestions") {
                             ForEach(suggestions) { app in
                                 Button {
                                     preferences.triggerApps.append(app)
@@ -74,49 +74,51 @@ struct AutomationSettings: View {
                     }
                 }
             } header: {
-                Text("Mantener despierto mientras estas apps estén abiertas")
+                Text("Keep awake while these apps are open")
             } footer: {
-                Text("Usa el modo seleccionado en el panel. Si desactivas Latte a mano, esperará a que cierres esas apps antes de volver a activarse solo.")
+                Text("Uses the mode selected in the panel. If you turn Latte off manually, it waits until you quit those apps before turning on automatically again.")
             }
 
             Section {
-                Toggle("Desactivar con batería baja", isOn: $preferences.lowBatteryEnabled)
+                Toggle("Turn off on low battery", isOn: $preferences.lowBatteryEnabled)
                 if preferences.lowBatteryEnabled {
-                    LabeledContent("Umbral") {
+                    LabeledContent("Threshold") {
                         HStack {
                             Slider(value: Binding(
                                 get: { Double(preferences.lowBatteryThreshold) },
                                 set: { preferences.lowBatteryThreshold = Int($0) }
                             ), in: 5...50, step: 5)
                             .frame(width: 180)
-                            Text("\(preferences.lowBatteryThreshold) %")
+                            Text(preferences.lowBatteryThreshold.formatted(.percent))
                                 .monospacedDigit()
                                 .frame(width: 44, alignment: .trailing)
                         }
                     }
                 }
-                LabeledContent("Estado actual") {
+                LabeledContent("Current status") {
                     Text(batteryText).foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Batería")
+                Text("Battery")
             } footer: {
-                Text("Cuando la batería baje del umbral, Latte deja que el Mac duerma y te avisa. Si vuelves a activarlo a mano, respetará tu decisión.")
+                Text("When the battery drops below the threshold, Latte lets your Mac sleep and lets you know. If you turn it back on manually, Latte respects your choice.")
             }
         }
         .formStyle(.grouped)
     }
 
     private var batteryText: String {
-        guard let status = wake.battery.status else { return "Este Mac no tiene batería" }
-        let source = status.isCharging ? "cargando" : (status.isOnAC ? "conectado a la corriente" : "con batería")
-        return "\(status.level) % · \(source)"
+        guard let status = wake.battery.status else { return String(localized: "This Mac has no battery") }
+        let source = status.isCharging
+            ? String(localized: "charging")
+            : (status.isOnAC ? String(localized: "plugged in") : String(localized: "on battery"))
+        return "\(status.level.formatted(.percent)) · \(source)"
     }
 
     private func chooseApp() {
         let panel = NSOpenPanel()
-        panel.title = "Elige una app"
-        panel.prompt = "Añadir"
+        panel.title = String(localized: "Choose an app")
+        panel.prompt = String(localized: "Add")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
         panel.directoryURL = URL(fileURLWithPath: "/Applications")

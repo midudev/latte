@@ -37,7 +37,7 @@ final class ScreenSaverController {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: Self.engineURL, configuration: configuration) { _, error in
-            if let error { NSLog("Latte: no se pudo iniciar el salvapantallas: \(error)") }
+            if let error { NSLog("Latte: couldn't start the screen saver: \(error)") }
         }
     }
 

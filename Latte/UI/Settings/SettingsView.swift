@@ -8,10 +8,10 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .oled: "Modo OLED"
-        case .automation: "Automatización"
-        case .about: "Acerca de"
+        case .general: String(localized: "General")
+        case .oled: String(localized: "OLED mode")
+        case .automation: String(localized: "Automation")
+        case .about: String(localized: "About")
         }
     }
 

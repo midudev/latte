@@ -77,7 +77,7 @@ private struct HUDView: View {
             CupSymbol(isActive: isActive, mode: mode, size: 52)
                 .foregroundStyle(isActive ? AnyShapeStyle(mode.gradient) : AnyShapeStyle(.secondary))
                 .frame(height: 66)
-            Text(isActive ? "Latte activado" : "Latte desactivado")
+            Text(isActive ? "Latte on" : "Latte off")
                 .font(.headline)
             Text(detail)
                 .font(.subheadline)

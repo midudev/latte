@@ -235,8 +235,11 @@ final class StatusBarController: NSObject {
     }
 
     private static func tooltip(for wake: WakeController) -> String {
-        guard wake.isActive else { return "Latte: tu Mac puede dormir" }
-        return "Latte: \(wake.mode.title.lowercased())"
+        guard wake.isActive else { return String(localized: "Latte: your Mac can sleep") }
+        return switch wake.mode {
+        case .display: String(localized: "Latte: display on")
+        case .screenSaver: String(localized: "Latte: OLED mode")
+        }
     }
 
     /// Solo cambia el contenido de la taza: vacía o con café. Ambos símbolos miden

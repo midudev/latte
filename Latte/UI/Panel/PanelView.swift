@@ -57,7 +57,7 @@ struct PanelView: View {
     private var header: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Latte")
+                Text(verbatim: "Latte")
                     .font(.headline)
                 HStack(spacing: 5) {
                     Circle()
@@ -77,14 +77,14 @@ struct PanelView: View {
                 Button(action: openSettings) {
                     Image(systemName: "gearshape.fill")
                 }
-                .help("Ajustes de Latte")
-                .accessibilityLabel("Ajustes")
+                .help("Latte settings")
+                .accessibilityLabel("Settings")
 
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName: "power")
                 }
-                .help("Salir de Latte")
-                .accessibilityLabel("Salir")
+                .help("Quit Latte")
+                .accessibilityLabel("Quit")
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
@@ -94,16 +94,16 @@ struct PanelView: View {
 
     private var statusText: String {
         if wake.isActive {
-            return wake.mode == .display ? "Despierto · pantalla encendida" : "Despierto · modo OLED"
+            return wake.mode == .display ? String(localized: "Awake · display on") : String(localized: "Awake · OLED mode")
         }
-        return wake.pausedForBattery ? "En pausa por batería baja" : "Tu Mac puede dormir"
+        return wake.pausedForBattery ? String(localized: "Paused for low battery") : String(localized: "Your Mac can sleep")
     }
 
     @ViewBuilder private var footer: some View {
         if let hotKey = preferences.hotKey {
             HStack(spacing: 6) {
                 Image(systemName: "command")
-                Text("\(hotKey.display) para activar o desactivar desde cualquier app")
+                Text("\(hotKey.display) to turn on or off from any app")
             }
             .font(.caption)
             .foregroundStyle(.tertiary)
@@ -121,27 +121,35 @@ private struct SessionDetail: View {
             if let session = wake.session {
                 if let end = session.end {
                     HStack(spacing: 10) {
-                        Label("Hasta las \(end.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
+                        Label("Until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
                             .foregroundStyle(.secondary)
                         Button("+15 min") { wake.extend(minutes: 15) }
                             .buttonStyle(.glass)
                             .controlSize(.small)
                     }
                 } else {
-                    Label("Sin límite de tiempo", systemImage: "infinity")
+                    Label("No time limit", systemImage: "infinity")
                         .foregroundStyle(.secondary)
                 }
             } else if wake.isAutomatic {
-                Label("Mientras \(ListFormatter.localizedString(byJoining: wake.automaticApps.map(\.name))) siga abierta",
-                      systemImage: "app.badge.checkmark")
+                Label(automaticText, systemImage: "app.badge.checkmark")
                     .foregroundStyle(.secondary)
             } else {
-                Text("Pulsa la taza para mantenerlo despierto")
+                Text("Click the cup to keep your Mac awake")
                     .foregroundStyle(.tertiary)
             }
         }
         .font(.callout)
         .lineLimit(1)
         .frame(height: 24)
+    }
+
+    /// Concuerda con el número de apps: «Mientras Keynote siga abierta», «Mientras Keynote y Zoom sigan abiertas».
+    private var automaticText: String {
+        let names = wake.automaticApps.map(\.name)
+        let list = names.formatted(.list(type: .and))
+        return names.count == 1
+            ? String(localized: "While \(list) is open")
+            : String(localized: "While \(list) are open")
     }
 }

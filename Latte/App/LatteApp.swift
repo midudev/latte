@@ -50,24 +50,24 @@ enum LatteApp {
 
         let main = NSMenu()
         main.addItem(menu("Latte", [
-            item("Ajustes…", #selector(AppDelegate.showSettingsFromMenu(_:)), ","),
+            item(String(localized: "Settings…"), #selector(AppDelegate.showSettingsFromMenu(_:)), ","),
             .separator(),
-            item("Salir de Latte", #selector(NSApplication.terminate(_:)), "q"),
+            item(String(localized: "Quit Latte"), #selector(NSApplication.terminate(_:)), "q"),
         ]))
-        main.addItem(menu("Archivo", [
-            item("Cerrar", #selector(NSWindow.performClose(_:)), "w"),
+        main.addItem(menu(String(localized: "File"), [
+            item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"),
         ]))
-        main.addItem(menu("Edición", [
-            item("Deshacer", Selector(("undo:")), "z"),
-            item("Rehacer", Selector(("redo:")), "z", [.command, .shift]),
+        main.addItem(menu(String(localized: "Edit"), [
+            item(String(localized: "Undo"), Selector(("undo:")), "z"),
+            item(String(localized: "Redo"), Selector(("redo:")), "z", [.command, .shift]),
             .separator(),
-            item("Cortar", #selector(NSText.cut(_:)), "x"),
-            item("Copiar", #selector(NSText.copy(_:)), "c"),
-            item("Pegar", #selector(NSText.paste(_:)), "v"),
-            item("Seleccionar todo", #selector(NSText.selectAll(_:)), "a"),
+            item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"),
+            item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"),
+            item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"),
+            item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"),
         ]))
-        main.addItem(menu("Ventana", [
-            item("Minimizar", #selector(NSWindow.performMiniaturize(_:)), "m"),
+        main.addItem(menu(String(localized: "Window"), [
+            item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
         ]))
         return main
     }

@@ -14,33 +14,33 @@ struct OLEDSettings: View {
             }
 
             Section {
-                Picker("Iniciar el salvapantallas", selection: $preferences.oledDelay) {
+                Picker("Start screen saver", selection: $preferences.oledDelay) {
                     ForEach(Preferences.oledDelayOptions, id: \.self) { seconds in
                         Text(OLEDCopy.delayLabel(seconds, system: wake.systemScreenSaverDelay)).tag(seconds)
                     }
                 }
                 Toggle(isOn: $preferences.oledKeepDisplayOn) {
-                    Text("Mantener la pantalla encendida")
-                    Text("Para salvapantallas tipo «ambiente» o reloj. Desactivado, la pantalla se apaga cuando lo diga macOS: lo mejor para un panel OLED.")
+                    Text("Keep display on")
+                    Text("For ambient or clock screen savers. When this is off, macOS turns off the display as usual, which is best for an OLED panel.")
                 }
             } header: {
-                Text("Salvapantallas")
+                Text("Screen saver")
             } footer: {
                 Text(behaviourSummary)
             }
 
-            Section("Ajustes de macOS") {
-                LabeledContent("Salvapantallas del sistema") {
+            Section("macOS settings") {
+                LabeledContent("System screen saver") {
                     Text(systemDelayText).foregroundStyle(.secondary)
                 }
                 HStack {
-                    Button("Pantalla bloqueada…") { SystemSettings.openLockScreen() }
-                    Button("Elegir salvapantallas…") { SystemSettings.openScreenSaver() }
+                    Button("Lock Screen…") { SystemSettings.openLockScreen() }
+                    Button("Choose screen saver…") { SystemSettings.openScreenSaver() }
                     Spacer()
                     Button {
                         wake.screenSaver.start()
                     } label: {
-                        Label("Probar ahora", systemImage: "play.fill")
+                        Label("Try now", systemImage: "play.fill")
                     }
                     .buttonStyle(.glassProminent)
                     .tint(WakeMode.screenSaver.tint)
@@ -48,10 +48,10 @@ struct OLEDSettings: View {
             }
 
             Section {
-                Button("Usar el modo OLED por defecto") { preferences.mode = .screenSaver }
+                Button("Use OLED mode by default") { preferences.mode = .screenSaver }
                     .disabled(preferences.mode == .screenSaver)
             } footer: {
-                Text("Si macOS pide contraseña al salir del salvapantallas, también lo hará con Latte: el Mac sigue despierto, pero la sesión queda protegida.")
+                Text("If macOS asks for your password after the screen saver, it still will with Latte: your Mac stays awake, but your session stays protected.")
             }
         }
         .formStyle(.grouped)
@@ -59,9 +59,9 @@ struct OLEDSettings: View {
 
     private var systemDelayText: String {
         switch wake.systemScreenSaverDelay {
-        case .some(0): "Nunca"
-        case .some(let seconds): "Tras \(Format.delay(seconds: seconds)) de inactividad"
-        case .none: "Desconocido"
+        case .some(0): String(localized: "Never")
+        case .some(let seconds): String(localized: "After \(Format.delay(seconds: seconds)) of inactivity")
+        case .none: String(localized: "Unknown")
         }
     }
 
@@ -69,13 +69,13 @@ struct OLEDSettings: View {
         let delay = preferences.oledDelay
         switch (delay > 0, preferences.oledKeepDisplayOn) {
         case (false, false):
-            return "macOS decide cuándo empieza el salvapantallas y cuándo se apaga la pantalla. Latte solo impide el reposo."
+            return String(localized: "macOS decides when the screen saver starts and when the display turns off. Latte only prevents sleep.")
         case (true, false):
-            return "Latte inicia el salvapantallas tras \(Format.delay(seconds: delay)) sin actividad; después macOS puede apagar la pantalla. El Mac nunca entra en reposo."
+            return String(localized: "Latte starts the screen saver after \(Format.delay(seconds: delay)) of inactivity; then macOS can turn off the display. Your Mac never sleeps.")
         case (false, true):
-            return "Latte inicia el salvapantallas con el mismo tiempo que macOS y mantiene la pantalla encendida mientras se muestra."
+            return String(localized: "Latte starts the screen saver on the same schedule as macOS and keeps the display on while it’s showing.")
         case (true, true):
-            return "Latte inicia el salvapantallas tras \(Format.delay(seconds: delay)) sin actividad y mantiene la pantalla encendida mientras se muestra."
+            return String(localized: "Latte starts the screen saver after \(Format.delay(seconds: delay)) of inactivity and keeps the display on while it’s showing.")
         }
     }
 }
@@ -111,9 +111,9 @@ private struct OLEDHero: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Salvapantallas sí, reposo no")
+                Text("Screen saver, no sleep")
                     .font(.title3.weight(.semibold))
-                Text("El Mac sigue trabajando (descargas, compilaciones, renders, música…) mientras la pantalla descansa con el salvapantallas o se apaga. Así evitas marcas en paneles OLED sin que nada se detenga.")
+                Text("Your Mac keeps working (downloads, builds, renders, music…) while the display rests with the screen saver or turns off. You avoid burn-in on OLED panels without stopping anything.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -21,23 +21,23 @@ struct GeneralSettings: View {
 
         Form {
             Section {
-                Toggle("Abrir Latte al iniciar sesión", isOn: Binding(
+                Toggle("Open Latte at login", isOn: Binding(
                     get: { launchAtLogin },
                     set: setLaunchAtLogin
                 ))
-                Toggle("Activar al abrir Latte", isOn: $preferences.activateOnLaunch)
-                Picker("Duración del botón principal", selection: $preferences.lastDuration) {
+                Toggle("Turn on when Latte opens", isOn: $preferences.activateOnLaunch)
+                Picker("Main button duration", selection: $preferences.lastDuration) {
                     ForEach(durationOptions, id: \.self) { minutes in
-                        Text(minutes == 0 ? "Sin límite" : Format.duration(minutes: minutes)).tag(minutes)
+                        Text(minutes == 0 ? String(localized: "No limit") : Format.duration(minutes: minutes)).tag(minutes)
                     }
                 }
             } header: {
-                Text("Inicio")
+                Text("Startup")
             } footer: {
                 if launchNeedsApproval {
                     HStack {
-                        Text("macOS necesita que lo apruebes en Ítems de inicio.")
-                        Button("Abrir Ajustes del Sistema") { LaunchAtLogin.openSystemSettings() }
+                        Text("macOS needs your approval in Login Items.")
+                        Button("Open System Settings") { LaunchAtLogin.openSystemSettings() }
                             .buttonStyle(.link)
                     }
                 } else if let launchError {
@@ -45,32 +45,32 @@ struct GeneralSettings: View {
                 }
             }
 
-            Section("Barra de menús") {
-                Picker("Al hacer clic en el icono", selection: $preferences.clickAction) {
+            Section("Menu bar") {
+                Picker("Clicking the icon", selection: $preferences.clickAction) {
                     ForEach(ClickAction.allCases) { action in
                         Text(action.title).tag(action)
                     }
                 }
-                LabeledContent("Clic derecho o ⌥ + clic") {
-                    Text(preferences.clickAction == .openPanel ? "Activar o desactivar" : "Mostrar el panel")
+                LabeledContent("Right-click or ⌥-click") {
+                    Text(preferences.clickAction == .openPanel ? "Turn on or off" : "Show panel")
                         .foregroundStyle(.secondary)
                 }
-                Toggle("Mostrar el tiempo restante junto al icono", isOn: $preferences.showTimeInMenuBar)
+                Toggle("Show time remaining next to the icon", isOn: $preferences.showTimeInMenuBar)
             }
 
             Section {
-                LabeledContent("Activar o desactivar") {
+                LabeledContent("Turn on or off") {
                     ShortcutRecorder(combo: $preferences.hotKey)
                 }
-                Toggle("Mostrar un aviso en pantalla al usar el atajo", isOn: $preferences.showHUD)
+                Toggle("Show an onscreen indicator when using the shortcut", isOn: $preferences.showHUD)
             } header: {
-                Text("Atajo de teclado global")
+                Text("Global keyboard shortcut")
             } footer: {
-                Text("Funciona desde cualquier app, sin permisos de accesibilidad.")
+                Text("Works in any app, without accessibility permissions.")
             }
 
-            Section("Notificaciones") {
-                Toggle("Avisar cuando termine una sesión", isOn: Binding(
+            Section("Notifications") {
+                Toggle("Notify me when a session ends", isOn: Binding(
                     get: { preferences.notifyOnEnd },
                     set: { enabled in
                         preferences.notifyOnEnd = enabled
@@ -88,7 +88,7 @@ struct GeneralSettings: View {
             try LaunchAtLogin.set(enabled)
             launchError = nil
         } catch {
-            launchError = "No se pudo cambiar: \(error.localizedDescription)"
+            launchError = String(localized: "Couldn’t change this setting: \(error.localizedDescription)")
         }
         refreshLaunchState()
     }

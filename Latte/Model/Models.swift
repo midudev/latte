@@ -12,15 +12,15 @@ nonisolated enum WakeMode: String, CaseIterable, Codable, Identifiable, Sendable
 
     var title: String {
         switch self {
-        case .display: "Pantalla encendida"
-        case .screenSaver: "Modo OLED"
+        case .display: String(localized: "Display on")
+        case .screenSaver: String(localized: "OLED mode")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .display: "Sin salvapantallas ni reposo"
-        case .screenSaver: "Salvapantallas sí, reposo no"
+        case .display: String(localized: "No screen saver or sleep")
+        case .screenSaver: String(localized: "Screen saver, no sleep")
         }
     }
 
@@ -41,8 +41,8 @@ nonisolated enum ClickAction: String, CaseIterable, Codable, Identifiable, Senda
 
     var title: String {
         switch self {
-        case .openPanel: "Mostrar el panel"
-        case .toggle: "Activar o desactivar"
+        case .openPanel: String(localized: "Show panel")
+        case .toggle: String(localized: "Turn on or off")
         }
     }
 }
@@ -78,10 +78,8 @@ nonisolated enum Format {
     /// 1:05:09 · 04:59
     static func countdown(_ interval: TimeInterval) -> String {
         let total = max(0, Int(interval.rounded(.up)))
-        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
-        return h > 0
-            ? String(format: "%d:%02d:%02d", h, m, s)
-            : String(format: "%02d:%02d", m, s)
+        let pattern: Duration.TimeFormatStyle.Pattern = total >= 3600 ? .hourMinuteSecond : .minuteSecond(padMinuteToLength: 2)
+        return Duration.seconds(total).formatted(.time(pattern: pattern))
     }
 
     /// Versión corta para la barra de menús: 2h 05m · 23m · 40s
@@ -94,15 +92,11 @@ nonisolated enum Format {
 
     /// 15 min · 1 h · 1 h 30 min
     static func duration(minutes: Int) -> String {
-        if minutes < 60 { return "\(minutes) min" }
-        let h = minutes / 60, m = minutes % 60
-        return m == 0 ? "\(h) h" : "\(h) h \(m) min"
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .condensedAbbreviated))
     }
 
     /// 30 s · 1 min · 1 min 30 s
     static func delay(seconds: Int) -> String {
-        if seconds < 60 { return "\(seconds) s" }
-        let m = seconds / 60, s = seconds % 60
-        return s == 0 ? "\(m) min" : "\(m) min \(s) s"
+        Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .condensedAbbreviated))
     }
 }

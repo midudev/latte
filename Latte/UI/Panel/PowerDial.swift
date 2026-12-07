@@ -39,15 +39,15 @@ struct PowerDial: View {
             .contentShape(.circle)
         }
         .buttonStyle(DialPressStyle())
-        .accessibilityLabel(isActive ? "Desactivar Latte" : "Activar Latte")
+        .accessibilityLabel(isActive ? "Turn Latte off" : "Turn Latte on")
         .accessibilityValue(centerText)
-        .help(isActive ? "Dejar que el Mac duerma" : "Mantener el Mac despierto")
+        .help(isActive ? "Let your Mac sleep" : "Keep your Mac awake")
     }
 
     private var centerText: String {
-        guard wake.isActive else { return "Activar" }
+        guard wake.isActive else { return String(localized: "Turn on") }
         if let remaining = wake.remaining { return Format.countdown(remaining) }
-        return wake.isAutomatic ? "Automático" : "Sin límite"
+        return wake.isAutomatic ? String(localized: "Automatic") : String(localized: "No limit")
     }
 
     @ViewBuilder

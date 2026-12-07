@@ -217,14 +217,14 @@ final class WakeController {
         let wantsDisplay = active && needsDisplayAssertion
 
         if active, systemAssertion == nil {
-            systemAssertion = PowerAssertion(.preventSystemSleep, reason: "Latte mantiene el Mac despierto")
+            systemAssertion = PowerAssertion(.preventSystemSleep, reason: "Latte is keeping the Mac awake")
         } else if !active {
             systemAssertion?.release()
             systemAssertion = nil
         }
 
         if wantsDisplay, displayAssertion == nil {
-            displayAssertion = PowerAssertion(.preventDisplaySleep, reason: "Latte mantiene la pantalla encendida")
+            displayAssertion = PowerAssertion(.preventDisplaySleep, reason: "Latte is keeping the display on")
         } else if !wantsDisplay {
             displayAssertion?.release()
             displayAssertion = nil
@@ -279,7 +279,7 @@ final class WakeController {
         if activity == nil {
             activity = ProcessInfo.processInfo.beginActivity(
                 options: .userInitiatedAllowingIdleSystemSleep,
-                reason: "Sesión de Latte en curso"
+                reason: "Latte session in progress"
             )
         }
         let timer = Timer(timeInterval: interval, repeats: false) { [weak self] _ in

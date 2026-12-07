@@ -30,7 +30,7 @@ final class HotKeyCenter {
         installHandlerIfNeeded()
         let id = EventHotKeyID(signature: OSType(0x4C41_5454), id: 1) // 'LATT'
         let status = RegisterEventHotKey(combo.keyCode, combo.modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
-        if status != noErr { NSLog("Latte: no se pudo registrar el atajo (\(status))") }
+        if status != noErr { NSLog("Latte: couldn't register the shortcut (\(status))") }
     }
 
     private func installHandlerIfNeeded() {
@@ -70,7 +70,7 @@ extension HotKeyCombo {
     ]
 
     private static let specialKeys: [UInt32: String] = [
-        49: "Espacio", 36: "↩", 48: "⇥", 51: "⌫", 117: "⌦",
+        49: String(localized: "Space"), 36: "↩", 48: "⇥", 51: "⌫", 117: "⌦",
         123: "←", 124: "→", 125: "↓", 126: "↑", 115: "↖", 119: "↘", 116: "⇞", 121: "⇟",
     ]
 }

@@ -13,7 +13,7 @@ struct ShortcutRecorder: View {
             Button {
                 isRecording ? stopRecording() : startRecording()
             } label: {
-                Text(isRecording ? "Pulsa el atajo…" : (combo?.display ?? "Grabar atajo"))
+                title
                     .font(.system(.body, design: .rounded).weight(.medium))
                     .frame(minWidth: 110)
             }
@@ -28,10 +28,16 @@ struct ShortcutRecorder: View {
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
-                .help("Quitar atajo")
+                .help("Remove shortcut")
             }
         }
         .onDisappear(perform: stopRecording)
+    }
+
+    private var title: Text {
+        if isRecording { return Text("Press shortcut…") }
+        if let display = combo?.display { return Text(verbatim: display) }
+        return Text("Record shortcut")
     }
 
     private func startRecording() {
