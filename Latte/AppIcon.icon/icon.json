@@ -1,51 +1,51 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "display-p3:0.97000,0.76000,0.52000,1.00000",
-      "display-p3:0.60000,0.32000,0.17000,1.00000"
+  "fill": {
+    "linear-gradient": [
+      "display-p3:1.00000,0.66667,0.20000,1.00000",
+      "display-p3:1.00000,0.35294,0.12157,1.00000"
     ]
   },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : false,
-          "image-name" : "coffee.svg",
-          "name" : "coffee"
-        },
-        {
-          "image-name" : "cup.svg",
-          "name" : "cup"
+          "image-name": "heart.svg",
+          "name": "heart"
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.25
+      "translucency": {
+        "enabled": true,
+        "value": 0.15
       }
     },
     {
-      "layers" : [
+      "layers": [
         {
-          "image-name" : "steam.svg",
-          "name" : "steam"
+          "image-name": "coffee.svg",
+          "name": "coffee",
+          "glass": false
+        },
+        {
+          "image-name": "cup.svg",
+          "name": "cup"
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.3
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+      "translucency": {
+        "enabled": true,
+        "value": 0.15
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "macOS"
     ]
   }

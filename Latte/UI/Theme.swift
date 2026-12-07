@@ -1,11 +1,11 @@
 import SwiftUI
 
 extension WakeMode {
-    /// Degradado del modo: tonos café con leche para la pantalla encendida,
-    /// índigo profundo para el modo OLED.
+    /// Degradado del modo: mandarina para la pantalla encendida (el mismo que el fondo
+    /// del icono, en Latte/AppIcon.icon/icon.json), índigo profundo para el modo OLED.
     var colors: [Color] {
         switch self {
-        case .display: [Color(red: 0.98, green: 0.77, blue: 0.50), Color(red: 0.80, green: 0.47, blue: 0.24)]
+        case .display: [Color(.displayP3, red: 1.00, green: 0.667, blue: 0.20), Color(.displayP3, red: 1.00, green: 0.353, blue: 0.122)]
         case .screenSaver: [Color(red: 0.66, green: 0.62, blue: 1.00), Color(red: 0.38, green: 0.29, blue: 0.90)]
         }
     }
