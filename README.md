@@ -1,46 +1,50 @@
 <p align="center">
-  <img src="media/icon.png" width="128" height="128" alt="Icono de Latte">
+  <img src="media/icon.png" width="128" height="128" alt="Latte icon">
 </p>
 
 <h1 align="center">Latte</h1>
 
 <p align="center">
-  Mantén tu Mac despierto, con estilo.<br>
-  Una app de la barra de menús para macOS 26, en SwiftUI nativo con Liquid Glass.
+  Keep your Mac awake, in style.<br>
+  A menu bar app for macOS 26, in native SwiftUI with Liquid Glass.
 </p>
 
 <p align="center">
-  <a href="media/latte-demo.mp4"><img src="media/poster.png" width="720" alt="Fotograma del vídeo de Latte: los dos modos, con el panel en modo OLED"></a><br>
-  <sub>▶ <a href="media/latte-demo.mp4">Ver el vídeo</a> (0:46)</sub>
+  <b>English</b> · <a href="README.es.md">Español</a>
 </p>
 
-## Qué hace
+<p align="center">
+  <a href="media/latte-demo.mp4"><img src="media/poster.png" width="720" alt="Frame from the Latte video: the two modes, with the panel in OLED mode"></a><br>
+  <sub>▶ <a href="media/latte-demo.mp4">Watch the video</a> (0:46)</sub>
+</p>
 
-Pulsa la taza de la barra de menús y tu Mac no se duerme. Tú eliges cuánto tiempo y cómo:
+## What it does
 
-| | Reposo del Mac | Salvapantallas | Pantalla |
+Click the cup in the menu bar and your Mac stays awake. You choose for how long and how:
+
+| | Mac sleep | Screen saver | Display |
 | --- | --- | --- | --- |
-| **Pantalla encendida** | Bloqueado | Bloqueado | Siempre encendida |
-| **Modo OLED** | Bloqueado | Funciona | Se apaga cuando lo diga macOS |
+| **Display on** | Blocked | Blocked | Always on |
+| **OLED mode** | Blocked | Runs | Turns off when macOS says so |
 
-El **modo OLED** es para descargas, compilaciones, renders o música: el Mac sigue trabajando mientras la pantalla descansa, sin marcas en los paneles OLED.
+**OLED mode** is for downloads, builds, renders or music: your Mac keeps working while the screen rests, with no burn-in on OLED panels.
 
 <p align="center">
-  <img src="media/panels.png" width="640" alt="El panel de Latte con la pantalla encendida y en modo OLED">
+  <img src="media/panels.png" width="640" alt="The Latte panel with the display on and in OLED mode">
 </p>
 
-- **Duraciones rápidas**: sin límite, de 15 min a 8 h, «hasta las…» y +15 min para alargar.
-- **Tiempo restante** en el dial y junto al icono de la barra de menús.
-- **Atajo global** (⌃⌥⌘L) desde cualquier app, sin permisos de accesibilidad.
-- **Automático** mientras estén abiertas las apps que elijas: Keynote, Zoom, OBS…
-- **Batería baja**: se pausa por debajo del 20 % y te avisa.
-- **Ligera**: 0 % de CPU en reposo y unos 13 MB de memoria.
-- **En español e inglés**, según el idioma del sistema.
+- **Quick durations**: no limit, 15 min to 8 h, “until…” a set time, and +15 min to extend.
+- **Time left** on the dial and next to the menu bar icon.
+- **Global shortcut** (⌃⌥⌘L) from any app, no accessibility permissions needed.
+- **Automatic** while the apps you choose are open: Keynote, Zoom, OBS…
+- **Low battery**: pauses below 20% and lets you know.
+- **Lightweight**: 0% CPU at idle and about 13 MB of memory.
+- **In English and Spanish**, following your system language.
 
-Por dentro usa las mismas aserciones de IOKit que `caffeinate` (compruébalo con `pmset -g assertions`).
+Under the hood it uses the same IOKit assertions as `caffeinate` (check with `pmset -g assertions`).
 
-## Instalar
+## Install
 
-Necesitas macOS 26 y Xcode 26. `make install` la compila, la copia a `/Applications`, la abre y la añade a los ítems de inicio de sesión.
+You need macOS 26 and Xcode 26. `make install` builds it, copies it to `/Applications`, opens it and adds it to your login items.
 
-<sub>La música del vídeo usa muestras de VCSL (CC0) y de FluidR3_GM, de Frank Wen (CC BY 3.0).</sub>
+<sub>The video’s music uses samples from VCSL (CC0) and FluidR3_GM by Frank Wen (CC BY 3.0).</sub>
