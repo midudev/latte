@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="media/latte-demo.mp4"><img src="media/poster.png" width="720" alt="Fotograma del vídeo de Latte: el panel en modo OLED"></a><br>
-  <sub>▶ <a href="media/latte-demo.mp4">Ver el vídeo</a> (1:19)</sub>
+  <a href="media/latte-demo.mp4"><img src="media/poster.png" width="720" alt="Fotograma del vídeo de Latte: los dos modos, con el panel en modo OLED"></a><br>
+  <sub>▶ <a href="media/latte-demo.mp4">Ver el vídeo</a> (0:51)</sub>
 </p>
 
 ## Qué hace
@@ -41,3 +41,5 @@ Por dentro usa las mismas aserciones de IOKit que `caffeinate` (compruébalo con
 ## Instalar
 
 Necesitas macOS 26 y Xcode 26. `make install` la compila, la copia a `/Applications`, la abre y la añade a los ítems de inicio de sesión.
+
+<sub>La música del vídeo usa muestras de VCSL (CC0) y el bajo de FluidR3_GM, de Frank Wen (CC BY 3.0).</sub>
