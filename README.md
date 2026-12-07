@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="media/latte-demo.mp4"><img src="media/poster.png" width="720" alt="Fotograma del vídeo de Latte: los dos modos, con el panel en modo OLED"></a><br>
-  <sub>▶ <a href="media/latte-demo.mp4">Ver el vídeo</a> (0:51)</sub>
+  <sub>▶ <a href="media/latte-demo.mp4">Ver el vídeo</a> (0:46)</sub>
 </p>
 
 ## Qué hace
@@ -35,6 +35,7 @@ El **modo OLED** es para descargas, compilaciones, renders o música: el Mac sig
 - **Automático** mientras estén abiertas las apps que elijas: Keynote, Zoom, OBS…
 - **Batería baja**: se pausa por debajo del 20 % y te avisa.
 - **Ligera**: 0 % de CPU en reposo y unos 13 MB de memoria.
+- **En español e inglés**, según el idioma del sistema.
 
 Por dentro usa las mismas aserciones de IOKit que `caffeinate` (compruébalo con `pmset -g assertions`).
 
@@ -42,4 +43,4 @@ Por dentro usa las mismas aserciones de IOKit que `caffeinate` (compruébalo con
 
 Necesitas macOS 26 y Xcode 26. `make install` la compila, la copia a `/Applications`, la abre y la añade a los ítems de inicio de sesión.
 
-<sub>La música del vídeo usa muestras de VCSL (CC0) y el bajo de FluidR3_GM, de Frank Wen (CC BY 3.0).</sub>
+<sub>La música del vídeo usa muestras de VCSL (CC0) y de FluidR3_GM, de Frank Wen (CC BY 3.0).</sub>
