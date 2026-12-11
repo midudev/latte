@@ -91,6 +91,16 @@
         }
       }
     },
+    "Ask me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarme"
+          }
+        }
+      }
+    },
     "Automatic" : {
       "localizations" : {
         "es" : {
@@ -211,6 +221,59 @@
         }
       }
     },
+    "Claude" : {
+
+    },
+    "Claude Code is working" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code está trabajando"
+          }
+        }
+      }
+    },
+    "Claude finished · until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude ha terminado · hasta las %@"
+          }
+        }
+      }
+    },
+    "Claude is answering" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude está respondiendo"
+          }
+        }
+      }
+    },
+    "Claude is idle" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude está en reposo"
+          }
+        }
+      }
+    },
+    "Claude is working" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude está trabajando"
+          }
+        }
+      }
+    },
     "Click the cup to keep your Mac awake" : {
       "localizations" : {
         "es" : {
@@ -277,6 +340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cortar"
+          }
+        }
+      }
+    },
+    "Detect when Claude is working" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detectar cuándo trabaja Claude"
           }
         }
       }
@@ -381,6 +454,26 @@
         }
       }
     },
+    "Keep awake" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener despierto"
+          }
+        }
+      }
+    },
+    "Keep awake automatically" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener despierto automáticamente"
+          }
+        }
+      }
+    },
     "Keep awake while these apps are open" : {
       "localizations" : {
         "es" : {
@@ -407,6 +500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener el Mac despierto"
+          }
+        }
+      }
+    },
+    "Keep your Mac awake until it finishes, plus %lld minutes?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Mantener el Mac despierto hasta que termine, más %lld minutos?"
           }
         }
       }
@@ -671,6 +774,16 @@
         }
       }
     },
+    "Not now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "es" : {
@@ -707,6 +820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "con batería"
+          }
+        }
+      }
+    },
+    "Only counts while Claude is actually working, not just open: Claude Code in the terminal, your editor or the Claude app, and replies in the Claude app. Latte keeps your Mac awake until Claude finishes, plus %lld minutes just in case." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cuenta mientras Claude está trabajando, no por tenerlo abierto: Claude Code en el terminal, tu editor o la app de Claude, y las respuestas en la app de Claude. Latte mantiene el Mac despierto hasta que Claude termina, más %lld minutos por si acaso."
           }
         }
       }
@@ -1321,6 +1444,26 @@
         }
       }
     },
+    "Waiting for Claude · until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a Claude · hasta las %@"
+          }
+        }
+      }
+    },
+    "When Claude starts working" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando Claude empiece a trabajar"
+          }
+        }
+      }
+    },
     "When the battery drops below the threshold, Latte lets your Mac sleep and lets you know. If you turn it back on manually, Latte respects your choice." : {
       "localizations" : {
         "es" : {
@@ -1347,6 +1490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mientras %@ siga abierta"
+          }
+        }
+      }
+    },
+    "While Claude works, then %lld min more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras Claude trabaje y %lld min más"
           }
         }
       }

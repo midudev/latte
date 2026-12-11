@@ -19,6 +19,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
 
         wake.onSessionEnded = { [weak self] reason in self?.sessionEnded(reason) }
+        wake.onClaudeNeedsAnswer = { Notifier.shared.askAboutClaude() }
+        Notifier.shared.onKeepAwakeForClaude = { [weak self] in self?.wake.keepAwakeForClaude() }
+        Notifier.shared.onOpenClaudeQuestion = { [weak self] in self?.statusBar?.showPanel() }
+        // Si ya se ha respondido (desde el panel, o Claude ha terminado), el aviso sobra.
+        observers.append(Observer({ [wake] in wake.claudeNeedsAnswer }) { needsAnswer in
+            if !needsAnswer { Notifier.shared.withdrawClaudeQuestion() }
+        })
 
         if preferences.activateOnLaunch {
             wake.start(minutes: preferences.lastDuration)
@@ -75,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     #if DEBUG
-    /// Argumentos para capturas y pruebas: --activate, --show-panel, --show-settings=<pane>, --show-hud, --close-after=<s>
+    /// Argumentos para capturas y pruebas: --activate, --claude, --show-panel, --show-settings=<pane>, --show-hud, --close-after=<s>
     private func handleDebugArguments() {
         let arguments = ProcessInfo.processInfo.arguments
         func value(_ key: String) -> String? {
@@ -84,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let mode = value("mode").flatMap(WakeMode.init(rawValue:)) { preferences.mode = mode }
         if let minutes = value("activate").flatMap(Int.init) { wake.start(minutes: minutes) }
         else if arguments.contains("--activate") { wake.start(minutes: 0) }
+        if arguments.contains("--claude") { wake.keepAwakeForClaude() }
         if arguments.contains("--show-panel") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.statusBar?.showPanel() }
         }
