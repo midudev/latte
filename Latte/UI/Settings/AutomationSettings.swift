@@ -80,6 +80,26 @@ struct AutomationSettings: View {
             }
 
             Section {
+                Toggle("Detect when Claude is working", isOn: $preferences.claudeWatch)
+                    .onChange(of: preferences.claudeWatch) { _, enabled in
+                        if enabled { Task { await Notifier.shared.requestAuthorization() } }
+                    }
+                if preferences.claudeWatch {
+                    Picker("When Claude starts working", selection: $preferences.claudeAutoStart) {
+                        Text("Ask me").tag(false)
+                        Text("Keep awake automatically").tag(true)
+                    }
+                    LabeledContent("Current status") {
+                        Text(claudeStatusText).foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("Claude")
+            } footer: {
+                Text("Only counts while Claude is actually working, not just open: Claude Code in the terminal, your editor or the Claude app, and replies in the Claude app. Latte keeps your Mac awake until Claude finishes, plus \(Preferences.claudeGraceMinutes) minutes just in case.")
+            }
+
+            Section {
                 Toggle("Turn off on low battery", isOn: $preferences.lowBatteryEnabled)
                 if preferences.lowBatteryEnabled {
                     LabeledContent("Threshold") {
@@ -105,6 +125,14 @@ struct AutomationSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var claudeStatusText: String {
+        switch wake.claude.working {
+        case .code: String(localized: "Claude Code is working")
+        case .app: String(localized: "Claude is answering")
+        case nil: String(localized: "Claude is idle")
+        }
     }
 
     private var batteryText: String {

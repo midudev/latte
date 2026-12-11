@@ -52,7 +52,7 @@ final class StatusBarController: NSObject {
         observer = Observer({ [wake, preferences] in
             Appearance(
                 isActive: wake.isActive,
-                title: preferences.showTimeInMenuBar ? wake.remaining.map(Format.compact) : nil,
+                title: preferences.showTimeInMenuBar ? Self.title(for: wake) : nil,
                 tooltip: Self.tooltip(for: wake)
             )
         }) { [weak self] appearance in
@@ -232,6 +232,13 @@ final class StatusBarController: NSObject {
             button.title = ""
         }
         button.setAccessibilityLabel(appearance.tooltip)
+    }
+
+    /// «15m», o con Claude: «Claude Code» mientras trabaja y «Claude Code · 12m» en el margen.
+    private static func title(for wake: WakeController) -> String? {
+        let time = wake.remaining.map(Format.compact)
+        guard let name = wake.claudeName else { return time }
+        return time.map { "\(name) · \($0)" } ?? name
     }
 
     private static func tooltip(for wake: WakeController) -> String {

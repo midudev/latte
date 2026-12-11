@@ -6,6 +6,10 @@ struct Banners: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            if wake.claudeNeedsAnswer {
+                ClaudeQuestion()
+            }
+
             if wake.isAutomatic, let app = wake.automaticApps.first {
                 banner(tint: wake.mode.tint) {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
@@ -59,5 +63,46 @@ struct Banners: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .card(tint: tint, cornerRadius: 12)
+    }
+}
+
+/// Claude está trabajando y Latte está apagado: ¿lo mantenemos despierto?
+private struct ClaudeQuestion: View {
+    @Environment(WakeController.self) private var wake
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "sparkle")
+                    .font(.title3)
+                    .foregroundStyle(wake.mode.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.callout.weight(.semibold))
+                    Text("Keep your Mac awake until it finishes, plus \(Preferences.claudeGraceMinutes) minutes?")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 8) {
+                Spacer()
+                Button("Not now") { wake.declineClaude() }
+                    .buttonStyle(.glass)
+                Button("Keep awake") { wake.keepAwakeForClaude() }
+                    .buttonStyle(.glassProminent)
+                    .tint(wake.mode.tint)
+            }
+            .controlSize(.small)
+        }
+        .padding(12)
+        .card(tint: wake.mode.tint, cornerRadius: 12)
+    }
+
+    private var title: String {
+        wake.claude.working == .app
+            ? String(localized: "Claude is answering")
+            : String(localized: "Claude Code is working")
     }
 }

@@ -1,0 +1,351 @@
+import AppKit
+import Darwin
+import Observation
+import OSLog
+
+/// Detecta si Claude está **trabajando** (no solo abierto), sin permisos especiales.
+///
+/// **Claude Code** (terminal, IDE o la pestaña Code de la app) se reconoce por la ruta
+/// de su ejecutable, se instale como se instale, y se considera ocupado con cualquiera
+/// de estas señales:
+/// - Tiene un `caffeinate` hijo: lo lanza mientras trabaja si su ajuste
+///   `keepAwakeWhileWorking` está activado (lo está por defecto). Señal inmediata.
+/// - Escribe en su transcript (`~/.claude/projects` o `CLAUDE_CONFIG_DIR`): cada mensaje,
+///   respuesta y resultado de herramienta se guarda al momento. Cubre los modos sin
+///   interfaz (IDE, SDK, app de escritorio).
+/// - Gasta CPU: en el terminal anima el indicador mientras trabaja (~5 %); esperando
+///   al usuario está a 0 %. Para empezar exige además actividad reciente en el transcript,
+///   así escribir un mensaje largo no cuenta como trabajo.
+///
+/// **App de Claude** (chat): mientras genera una respuesta sus procesos gastan CPU de
+/// forma sostenida; abierta y en reposo, casi nada.
+///
+/// Para evitar falsos positivos hacen falta varias muestras seguidas para empezar y
+/// para terminar. Solo sondea mientras `isMonitoring` está activado.
+@Observable
+final class ClaudeActivityMonitor {
+    nonisolated enum Source: Equatable, Sendable {
+        case code
+        case app
+    }
+
+    /// Qué Claude está trabajando ahora mismo (`nil` = ninguno).
+    private(set) var working: Source?
+
+    var isWorking: Bool { working != nil }
+
+
+    var isMonitoring = false {
+        didSet {
+            guard isMonitoring != oldValue else { return }
+            isMonitoring ? start() : stop()
+        }
+    }
+
+    static let desktopBundleID = "com.anthropic.claudefordesktop"
+
+    /// `log stream --level debug --predicate 'subsystem == "app.latte.Latte" && category == "claude"'`
+    private static let log = Logger(subsystem: "app.latte.Latte", category: "claude")
+
+    /// Segundos entre muestras.
+    private static let interval: TimeInterval = 5
+    /// Muestras ocupadas seguidas para darlo por trabajando (≈10 s).
+    private static let startSamples = 2
+    /// Muestras en reposo seguidas para darlo por terminado (≈20 s): pausas entre pasos.
+    private static let stopSamples = 4
+    /// CPU (1 = un núcleo) de **una** sesión de Claude Code a partir de la cual está ocupada.
+    /// Medido: trabajando ~5 %; esperando al usuario 0–1,1 %. Se mira cada sesión por
+    /// separado: sumarlas haría que varias sesiones en reposo pareciesen una trabajando.
+    private static let codeBusyCPU = 0.03
+    /// CPU de todos los procesos de la app de Claude a partir de la cual está generando.
+    private static let appBusyCPU = 0.12
+    /// Una escritura en el transcript más reciente que esto es trabajo en curso.
+    private static let transcriptFresh: TimeInterval = interval + 1
+    /// Actividad reciente que valida la CPU al empezar (el usuario envió algo).
+    private static let transcriptRecent: TimeInterval = 120
+
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var cpuTimes: [pid_t: UInt64] = [:]
+    @ObservationIgnored private var lastSampleAt: UInt64 = 0
+    @ObservationIgnored private var code = Hysteresis()
+    @ObservationIgnored private var app = Hysteresis()
+    @ObservationIgnored private let transcripts = TranscriptWatcher()
+
+    private func start() {
+        sample()
+        let timer = Timer(timeInterval: Self.interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.sample() }
+        }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    private func stop() {
+        timer?.invalidate()
+        timer = nil
+        cpuTimes = [:]
+        lastSampleAt = 0
+        code = Hysteresis()
+        app = Hysteresis()
+        transcripts.reset()
+        if working != nil { working = nil }
+    }
+
+    private func sample() {
+        let table = ProcessTable.snapshot()
+        let now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+        let elapsed = lastSampleAt == 0 ? 0 : now - lastSampleAt
+        lastSampleAt = now
+
+        var newTimes: [pid_t: UInt64] = [:]
+        /// Uso de CPU de cada proceso desde la muestra anterior (sin referencia previa, no aparece).
+        func usages(_ pids: [pid_t]) -> [Double] {
+            pids.compactMap { pid in
+                let time = ProcessTable.cpuTime(of: pid)
+                newTimes[pid] = time
+                guard let old = cpuTimes[pid], time >= old, elapsed > 0 else { return nil }
+                return Double(time - old) / Double(elapsed)
+            }
+        }
+
+        // Claude Code
+        let codePIDs = table.claudeCodePIDs()
+        let codeOn: Bool
+        if codePIDs.isEmpty {
+            code = Hysteresis()
+            codeOn = false
+        } else {
+            let caffeinated = table.hasCaffeinate(under: Set(codePIDs))
+            let busyCPU = usages(codePIDs).contains { $0 >= Self.codeBusyCPU }
+            let sinceWrite = caffeinated ? nil : transcripts.secondsSinceLastWrite(in: table.configDirectories(of: codePIDs))
+            let fresh = sinceWrite.map { $0 <= Self.transcriptFresh } ?? false
+            // Sin transcripts que mirar (ruta desconocida), la CPU basta.
+            let cpuCounts = code.isOn || sinceWrite.map { $0 <= Self.transcriptRecent } ?? true
+            let busy = caffeinated || fresh || (busyCPU && cpuCounts)
+            Self.log.debug("code pids=\(codePIDs.count) caffeinate=\(caffeinated) cpu=\(busyCPU) sinceWrite=\(sinceWrite ?? -1, format: .fixed(precision: 0)) busy=\(busy)")
+            codeOn = code.feed(busy, immediately: caffeinated, start: Self.startSamples, stop: Self.stopSamples)
+        }
+
+        // App de Claude (sus procesos, sin contar el Claude Code que lleve dentro)
+        let appPIDs = table.desktopAppPIDs(excluding: Set(codePIDs))
+        let appOn: Bool
+        if appPIDs.isEmpty {
+            app = Hysteresis()
+            appOn = false
+        } else {
+            // La app es un único programa repartido en varios procesos: aquí sí se suman.
+            let appUsage = usages(appPIDs).reduce(0, +)
+            let busy = appUsage >= Self.appBusyCPU
+            Self.log.debug("app pids=\(appPIDs.count) cpu=\(appUsage * 100, format: .fixed(precision: 1))% busy=\(busy)")
+            appOn = app.feed(busy, start: Self.startSamples, stop: Self.stopSamples)
+        }
+
+        cpuTimes = newTimes
+        let current: Source? = codeOn ? .code : (appOn ? .app : nil)
+        if current != working { working = current }
+    }
+}
+
+/// Encendido tras `start` muestras ocupadas seguidas; apagado tras `stop` en reposo.
+private struct Hysteresis {
+    private(set) var isOn = false
+    private var busy = 0
+    private var idle = 0
+
+    mutating func feed(_ sample: Bool, immediately: Bool = false, start: Int, stop: Int) -> Bool {
+        if sample {
+            busy += 1
+            idle = 0
+            if immediately || busy >= start { isOn = true }
+        } else {
+            idle += 1
+            busy = 0
+            if idle >= stop { isOn = false }
+        }
+        return isOn
+    }
+}
+
+/// Vigila cuándo se escribió por última vez algún transcript de Claude Code.
+/// Repasa las carpetas entera cada 30 s y, entre medias, solo los archivos recientes.
+private final class TranscriptWatcher {
+    private var directories: Set<String> = []
+    private var hot: [String] = []
+    private var lastScan = Date.distantPast
+
+    func reset() {
+        directories = []
+        hot = []
+        lastScan = .distantPast
+    }
+
+    /// Segundos desde la última escritura (`nil` si no hay transcripts que mirar).
+    func secondsSinceLastWrite(in configDirectories: Set<String>) -> TimeInterval? {
+        let now = Date()
+        if configDirectories != directories || now.timeIntervalSince(lastScan) > 30 {
+            directories = configDirectories
+            lastScan = now
+            hot = Self.scan(configDirectories, newerThan: now.addingTimeInterval(-6 * 3600))
+        }
+        guard !hot.isEmpty else { return nil }
+        let newest = hot.compactMap(Self.modificationDate).max()
+        return newest.map { max(0, now.timeIntervalSince($0)) }
+    }
+
+    /// `<config>/projects/<proyecto>/<sesión>.jsonl` modificados después de `date`.
+    private static func scan(_ configDirectories: Set<String>, newerThan date: Date) -> [String] {
+        let files = FileManager.default
+        var result: [String] = []
+        for config in configDirectories {
+            let projects = (config as NSString).appendingPathComponent("projects")
+            guard let folders = try? files.contentsOfDirectory(atPath: projects) else { continue }
+            for folder in folders {
+                let path = (projects as NSString).appendingPathComponent(folder)
+                guard let names = try? files.contentsOfDirectory(atPath: path) else { continue }
+                for name in names where name.hasSuffix(".jsonl") {
+                    let file = (path as NSString).appendingPathComponent(name)
+                    if let modified = modificationDate(file), modified > date { result.append(file) }
+                }
+            }
+        }
+        return result
+    }
+
+    private static func modificationDate(_ path: String) -> Date? {
+        var info = stat()
+        guard stat(path, &info) == 0 else { return nil }
+        let time = info.st_mtimespec
+        return Date(timeIntervalSince1970: TimeInterval(time.tv_sec) + TimeInterval(time.tv_nsec) / 1e9)
+    }
+}
+
+/// Foto de la tabla de procesos.
+private struct ProcessTable {
+    let pids: [pid_t]
+    private var names: [pid_t: String] = [:]
+    private var parents: [pid_t: pid_t] = [:]
+
+    static func snapshot() -> ProcessTable {
+        var buffer = [pid_t](repeating: 0, count: 8192)
+        let count = max(0, Int(proc_listallpids(&buffer, Int32(buffer.count * MemoryLayout<pid_t>.size))))
+        var table = ProcessTable(pids: Array(buffer.prefix(count)).filter { $0 > 0 })
+        for pid in table.pids {
+            var info = proc_bsdshortinfo()
+            let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+            guard proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size else { continue }
+            table.parents[pid] = pid_t(info.pbsi_ppid)
+            table.names[pid] = withUnsafeBytes(of: info.pbsi_comm) { raw in
+                String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+            }
+        }
+        return table
+    }
+
+    private init(pids: [pid_t]) {
+        self.pids = pids
+    }
+
+    // MARK: Claude Code
+
+    /// Procesos de Claude Code, se instale como se instale:
+    /// - Instalador nativo: `~/.local/share/claude/versions/<versión>` (el proceso se llama como la versión).
+    /// - Homebrew, extensiones de IDE, app de escritorio: un ejecutable llamado `claude`.
+    /// - npm: `node …/@anthropic-ai/claude-code/cli.js`.
+    func claudeCodePIDs() -> [pid_t] {
+        pids.filter { pid in
+            guard let name = names[pid] else { return false }
+            let isVersion = name.contains(".") && name.allSatisfy { $0.isNumber || $0 == "." }
+            if name == "node" || name == "bun" {
+                return Self.processArguments(of: pid).arguments.contains { $0.contains("claude-code") }
+            }
+            guard isVersion || name.lowercased().hasPrefix("claude") else { return false }
+            guard let path = Self.path(of: pid) else { return false }
+            return (path as NSString).lastPathComponent == "claude" || path.contains("/claude/versions/")
+        }
+    }
+
+    /// Algún `caffeinate` cuelga (hasta 3 niveles) de uno de `owners`.
+    func hasCaffeinate(under owners: Set<pid_t>) -> Bool {
+        names.contains { pid, name in
+            guard name == "caffeinate" else { return false }
+            var ancestor = parents[pid]
+            for _ in 0..<3 {
+                guard let current = ancestor, current > 1 else { return false }
+                if owners.contains(current) { return true }
+                ancestor = parents[current]
+            }
+            return false
+        }
+    }
+
+    /// Carpetas de configuración de esos procesos (`CLAUDE_CONFIG_DIR` o `~/.claude`).
+    func configDirectories(of owners: [pid_t]) -> Set<String> {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        var result: Set<String> = []
+        for pid in owners {
+            let environment = Self.processArguments(of: pid).environment
+            if let custom = environment.first(where: { $0.hasPrefix("CLAUDE_CONFIG_DIR=") }) {
+                let value = String(custom.dropFirst("CLAUDE_CONFIG_DIR=".count))
+                result.insert((value as NSString).expandingTildeInPath)
+            } else {
+                result.insert((home as NSString).appendingPathComponent(".claude"))
+            }
+        }
+        return result
+    }
+
+    // MARK: App de Claude
+
+    func desktopAppPIDs(excluding excluded: Set<pid_t>) -> [pid_t] {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: ClaudeActivityMonitor.desktopBundleID).isEmpty,
+              let bundle = NSWorkspace.shared.urlForApplication(withBundleIdentifier: ClaudeActivityMonitor.desktopBundleID)
+        else { return [] }
+        let prefix = bundle.path + "/"
+        return pids.filter { !excluded.contains($0) && Self.path(of: $0)?.hasPrefix(prefix) == true }
+    }
+
+    // MARK: Utilidades
+
+    static func path(of pid: pid_t) -> String? {
+        var buffer = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+        guard length > 0 else { return nil }
+        return String(decoding: buffer.prefix(Int(length)), as: UTF8.self)
+    }
+
+    /// Tiempo de CPU consumido (ns). `ri_*_time` viene en unidades de `mach_absolute_time`.
+    static func cpuTime(of pid: pid_t) -> UInt64 {
+        var usage = rusage_info_v2()
+        let result = withUnsafeMutablePointer(to: &usage) { pointer in
+            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+                proc_pid_rusage(pid, RUSAGE_INFO_V2, $0)
+            }
+        }
+        guard result == 0 else { return 0 }
+        return (usage.ri_user_time &+ usage.ri_system_time) * timebase.numer / timebase.denom
+    }
+
+    private static let timebase: (numer: UInt64, denom: UInt64) = {
+        var info = mach_timebase_info_data_t()
+        mach_timebase_info(&info)
+        return (UInt64(info.numer), UInt64(max(1, info.denom)))
+    }()
+
+    /// Argumentos y entorno de un proceso del mismo usuario (`KERN_PROCARGS2`).
+    static func processArguments(of pid: pid_t) -> (arguments: [String], environment: [String]) {
+        var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        guard sysctl(&mib, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else { return ([], []) }
+        var buffer = [UInt8](repeating: 0, count: size)
+        guard sysctl(&mib, 3, &buffer, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else { return ([], []) }
+        let argc = Int(buffer.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) })
+        // argc, ruta del ejecutable, relleno de ceros, argv[argc], entorno.
+        let strings = buffer[MemoryLayout<Int32>.size..<size]
+            .split(separator: 0)
+            .map { String(decoding: $0, as: UTF8.self) }
+        guard strings.count > 1 else { return ([], []) }
+        let rest = strings.dropFirst()
+        return (Array(rest.prefix(argc)), Array(rest.dropFirst(argc)))
+    }
+}
