@@ -5,16 +5,16 @@ DERIVED := build/DerivedData
 
 ## Compila la versión Release en build/Latte.app, solo para este Mac (el DMG es universal)
 build:
-	xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Release \
-		-derivedDataPath $(DERIVED) ONLY_ACTIVE_ARCH=YES build | grep -E "error:|warning:|BUILD" || true
+	@xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Release \
+		-derivedDataPath $(DERIVED) ONLY_ACTIVE_ARCH=YES -quiet build
 	rm -rf $(APP)
 	cp -R $(DERIVED)/Build/Products/Release/Latte.app $(APP)
 	@echo "→ $(APP)"
 
 ## Compila y abre la versión Debug con el panel desplegado
 debug:
-	xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Debug \
-		-derivedDataPath $(DERIVED) build | grep -E "error:|warning:|BUILD" || true
+	@xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Debug \
+		-derivedDataPath $(DERIVED) -quiet build
 	-pkill -x Latte
 	$(DERIVED)/Build/Products/Debug/Latte.app/Contents/MacOS/Latte --show-panel &
 
