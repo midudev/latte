@@ -120,7 +120,7 @@ struct WakeControllerBatteryTests {
     /// Al conectar el cargador horas después, Latte ni se reactiva ni avisa de que termina.
     @Test func graceExpiredOnLowBatteryIsForgottenWhenPluggingIn() async {
         var ended = 0
-        wake.onSessionEnded = { _ in ended += 1 }
+        wake.onSessionEnded = { if case .expired = $0 { ended += 1 } }
         await finishClaudeOnLowBattery()
 
         clock.advance(minutes: 180)
@@ -134,7 +134,7 @@ struct WakeControllerBatteryTests {
     /// El Mac despierta con batería baja y el margen vencido: Latte ya estaba en pausa.
     @Test func wakingOnLowBatteryDoesNotAnnounceTheEnd() async {
         var ended = 0
-        wake.onSessionEnded = { _ in ended += 1 }
+        wake.onSessionEnded = { if case .expired = $0 { ended += 1 } }
         await finishClaudeOnLowBattery()
 
         clock.advance(minutes: 180)

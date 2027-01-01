@@ -35,7 +35,7 @@ final class WakeController {
     private(set) var session: Session?
     /// Reloj interno; avanza cuando salta el temporizador (cada segundo con el panel abierto).
     private(set) var now: Date
-    /// La última sesión se cortó por batería baja.
+    /// Latte estaba activo y se pausó por batería baja.
     private(set) var pausedForBattery = false
     /// Apps disparadoras que el usuario ha desactivado a mano (hasta que se cierren).
     private(set) var suppressedTriggers: Set<String> = []
@@ -413,6 +413,9 @@ final class WakeController {
         case .display:
             return true
         case .screenSaver:
+            // Bloqueada y sin salvapantallas, Latte no puede lanzarlo: suelta la pantalla para
+            // que lo haga macOS o la apague, en vez de dejar el bloqueo fijo en el OLED.
+            if screenSaver.isScreenLocked, !screenSaver.isRunning { return false }
             if preferences.oledKeepDisplayOn { return true }
             // Tiempo propio: retenemos la pantalla hasta lanzar el salvapantallas;
             // después la soltamos para que macOS pueda apagarla.
@@ -423,7 +426,8 @@ final class WakeController {
     private func batteryChanged() {
         let low = isBatteryLow
         defer { batteryWasLow = low }
-        if low, !batteryWasLow, session != nil {
+        // Con cualquier motivo para estar activo: sesión manual, apps o Claude.
+        if low, !batteryWasLow, isHoldingPower {
             session = nil
             pausedForBattery = true
             onSessionEnded?(.lowBattery(battery.status?.level ?? 0))

@@ -163,6 +163,31 @@ struct WakeControllerPowerTests {
         #expect(screenSaver.starts == 0)
     }
 
+    /// Bloquear el Mac sin salvapantallas a la vista: Latte no lo puede lanzar, así que suelta
+    /// la pantalla para que macOS lo lance o la apague. Si no, el bloqueo se queda fijo en el OLED.
+    @Test(arguments: [(delay: 60, keepDisplayOn: false), (delay: 0, keepDisplayOn: true)])
+    func releasesALockedScreenWithoutScreenSaver(_ oled: (delay: Int, keepDisplayOn: Bool)) async {
+        preferences.mode = .screenSaver
+        preferences.oledDelay = oled.delay
+        preferences.oledKeepDisplayOn = oled.keepDisplayOn
+        await settle()
+        wake.start(minutes: 0)
+        #expect(power.display)
+        screenSaver.isScreenLocked = true
+        await settle()
+        #expect(power.system && !power.display)
+
+        // Con el salvapantallas ya en marcha, «mantener la pantalla encendida» vuelve a contar.
+        screenSaver.isRunning = true
+        await settle()
+        #expect(power.display == oled.keepDisplayOn)
+
+        screenSaver.isRunning = false
+        screenSaver.isScreenLocked = false
+        await settle()
+        #expect(power.display)
+    }
+
     @Test func doesNotStartTheScreenSaverWhenLatteIsOff() {
         preferences.mode = .screenSaver
         preferences.oledDelay = 60
@@ -172,6 +197,25 @@ struct WakeControllerPowerTests {
     }
 
     // MARK: Apps disparadoras
+
+    /// También avisa si lo que mantenía despierto el Mac era una app, no una sesión manual.
+    @Test func lowBatteryAlsoAnnouncesThePauseOfAnAutomaticSession() async {
+        var levels: [Int] = []
+        wake.onSessionEnded = { if case .lowBattery(let level) = $0 { levels.append(level) } }
+        await settle()
+        triggers.running = [keynote]
+        await settle()
+        battery.status?.level = 20
+        await settle()
+        battery.status?.level = 19
+        await settle()
+        #expect(!power.system && wake.pausedForBattery)
+        #expect(levels == [20])
+
+        battery.plugIn()
+        await settle()
+        #expect(wake.isAutomatic && power.system && !wake.pausedForBattery)
+    }
 
     @Test func anOpenAppTurnsLatteOnUntilItQuits() async {
         await settle()

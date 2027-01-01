@@ -38,15 +38,19 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         content.body = String(localized: "Keep your Mac awake until it finishes, plus \(ClaudePolicy.graceMinutes) minutes?")
         content.categoryIdentifier = Self.claudeCategory
         content.sound = .default
-        center.add(UNNotificationRequest(identifier: Self.claudeRequest, content: content, trigger: nil))
-        claudeQuestionPosted = true
+        openQuestion = question
+        // Puede que el usuario aún esté respondiendo al permiso (acaba de activar la detección).
+        deliver(UNNotificationRequest(identifier: Self.claudeRequest, content: content, trigger: nil)) { [weak self] in
+            self?.openQuestion == question
+        }
     }
 
-    private var claudeQuestionPosted = false
+    /// La pregunta cuyo aviso está puesto o a la espera del permiso.
+    private var openQuestion: UUID?
 
     func withdrawClaudeQuestion() {
-        guard claudeQuestionPosted else { return }
-        claudeQuestionPosted = false
+        guard openQuestion != nil else { return }
+        openQuestion = nil
         center.removeDeliveredNotifications(withIdentifiers: [Self.claudeRequest])
     }
 
@@ -55,16 +59,21 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    /// Pide permiso la primera vez: la pausa por batería baja viene activada de fábrica, así
-    /// que puede ser el primer aviso de Latte y sin permiso macOS lo descarta en silencio.
     func post(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        deliver(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+    }
+
+    /// Pide permiso la primera vez: la pausa por batería baja viene activada de fábrica, así
+    /// que puede ser el primer aviso de Latte y sin permiso macOS lo descarta en silencio.
+    /// `isStillValid` se mira al obtenerlo, por si el aviso ya sobra.
+    private func deliver(_ request: UNNotificationRequest, if isStillValid: @escaping () -> Bool = { true }) {
         Task {
-            if await requestAuthorization() { try? await center.add(request) }
+            guard await requestAuthorization(), isStillValid() else { return }
+            try? await center.add(request)
         }
     }
 
