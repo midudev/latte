@@ -5,7 +5,7 @@ struct ModePicker: View {
     @Environment(Preferences.self) private var preferences
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ForEach(WakeMode.allCases) { mode in
                 ModeCard(mode: mode, isSelected: preferences.mode == mode) {
                     preferences.mode = mode
@@ -23,40 +23,46 @@ private struct ModeCard: View {
     @State private var isHovering = false
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                HStack(alignment: .top) {
                     SettingsIcon(symbol: mode.symbol, colors: mode.colors, size: 26)
                     Spacer()
-                    // `.id` + fundido en lugar de la transición de símbolo de SwiftUI (Metal, ~250 MB).
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(isSelected ? AnyShapeStyle(mode.tint) : AnyShapeStyle(.tertiary))
-                        .id(isSelected)
-                        .transition(.opacity)
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, mode.tint)
+                            .transition(.opacity)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mode.title)
                         .font(.callout.weight(.semibold))
                     Text(mode.subtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .foregroundStyle(.softLabel)
                         .minimumScaleFactor(0.85)
                 }
+                .lineLimit(1)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .card(tint: isSelected ? mode.tint : (isHovering ? Color.primary.opacity(0.35) : nil), cornerRadius: 16)
+            .card(tint: isSelected ? mode.tint : nil)
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(isSelected ? mode.tint.opacity(0.8) : .clear, lineWidth: 1.5)
+                if isSelected {
+                    shape.strokeBorder(mode.accent, lineWidth: 1.5)
+                } else if isHovering {
+                    shape.fill(Color.primary.opacity(0.06))
+                }
             }
-            .contentShape(.rect(cornerRadius: 16))
+            .contentShape([.interaction, .focusEffect], shape)
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: isHovering)
+        .animation(.easeOut(duration: 0.12), value: isHovering)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

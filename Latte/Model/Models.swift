@@ -64,6 +64,13 @@ nonisolated struct HotKeyCombo: Codable, Equatable, Sendable {
 
     /// ⌃⌥⌘L
     static let `default` = HotKeyCombo(keyCode: 37, modifiers: 4096 | 2048 | 256, display: "⌃⌥⌘L")
+
+    /// Las teclas por separado: «⌃⌥Espacio» → ⌃, ⌥, Espacio.
+    var keys: [String] {
+        let modifiers = display.prefix { "⌃⌥⇧⌘".contains($0) }
+        let key = display.dropFirst(modifiers.count)
+        return modifiers.map(String.init) + (key.isEmpty ? [] : [String(key)])
+    }
 }
 
 /// Estado de la batería interna.

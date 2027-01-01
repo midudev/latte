@@ -8,57 +8,79 @@ struct OLEDCard: View {
     var body: some View {
         @Bindable var preferences = preferences
 
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("Screen saver", systemImage: "sparkles.tv")
-                    .font(.callout.weight(.semibold))
+                SectionTitle("Screen saver")
                 Spacer()
-                Picker("Start after", selection: $preferences.oledDelay) {
-                    ForEach(Preferences.oledDelayOptions, id: \.self) { seconds in
-                        Text(OLEDCopy.delayLabel(seconds, system: wake.systemScreenSaverDelay)).tag(seconds)
+                Button {
+                    wake.screenSaver.start()
+                } label: {
+                    Label("Start now", systemImage: "play.fill")
+                        .font(.caption.weight(.medium))
+                        .labelIconToTitleSpacing(5)
+                        .padding(.horizontal, 10)
+                }
+                .buttonStyle(PanelButtonStyle(mode: .screenSaver, height: 22, cornerRadius: 11))
+                .help("Start screen saver now")
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Starts")
+                    Spacer()
+                    Picker("Start after", selection: $preferences.oledDelay) {
+                        ForEach(Preferences.oledDelayOptions, id: \.self) { seconds in
+                            Text(OLEDCopy.delayLabel(seconds, system: wake.systemScreenSaverDelay)).tag(seconds)
+                        }
                     }
-                }
-                .labelsHidden()
-                .fixedSize()
-                .controlSize(.small)
-            }
-
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Keep display on")
-                        .font(.callout)
-                    Text(preferences.oledKeepDisplayOn
-                         ? "The screen saver stays visible"
-                         : "Then it turns off, ideal for OLED")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.opacity)
-                }
-                Spacer(minLength: 0)
-                Toggle("Keep display on", isOn: $preferences.oledKeepDisplayOn)
                     .labelsHidden()
-                    .toggleStyle(.switch)
+                    .fixedSize()
                     .controlSize(.small)
-                    .tint(WakeMode.screenSaver.tint)
-            }
+                }
 
-            if wake.screenSaverNeverStarts {
-                Label("The macOS screen saver is set to “Never”. Choose a time above.",
-                      systemImage: "exclamationmark.triangle.fill")
+                if wake.screenSaverNeverStarts {
+                    Label {
+                        Text("The macOS screen saver is set to “Never”. Choose a time above.")
+                            .foregroundStyle(.softLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    }
                     .font(.caption)
-                    .foregroundStyle(.orange)
-            }
+                }
 
-            Button {
-                wake.screenSaver.start()
-            } label: {
-                Label("Start screen saver now", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
+                Divider()
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Let the display turn off")
+                        Text(preferences.oledKeepDisplayOn
+                             ? "The screen saver stays visible"
+                             : "After the screen saver, ideal for OLED")
+                            .font(.caption)
+                            .foregroundStyle(.softLabel)
+                            .contentTransition(.opacity)
+                    }
+                    Spacer(minLength: 0)
+                    Toggle("Let the display turn off", isOn: $preferences.oledLetsDisplayTurnOff)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .tint(WakeMode.screenSaver.tint)
+                }
             }
-            .buttonStyle(.glass)
+            .font(.callout)
+            .padding(12)
+            .card()
         }
-        .padding(14)
-        .card(tint: WakeMode.screenSaver.tint, cornerRadius: 16)
+    }
+}
+
+extension Preferences {
+    /// `oledKeepDisplayOn` en positivo: así lo recomendado para OLED es tenerlo activado.
+    var oledLetsDisplayTurnOff: Bool {
+        get { !oledKeepDisplayOn }
+        set { oledKeepDisplayOn = !newValue }
     }
 }
 

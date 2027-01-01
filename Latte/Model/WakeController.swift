@@ -289,6 +289,14 @@ final class WakeController {
         ) ?? now.addingTimeInterval(86_400)
     }
 
+    /// Hora que se propone al elegir «Hasta…»: dentro de una hora, al siguiente cuarto en punto.
+    static func suggestedEnd(after now: Date, calendar: Calendar = .current) -> Date {
+        let quarter: TimeInterval = 15 * 60
+        let hour = calendar.dateInterval(of: .hour, for: now)?.start ?? now
+        let quarters = (now.timeIntervalSince(hour) / quarter).rounded(.up)
+        return hour.addingTimeInterval(3600 + quarters * quarter)
+    }
+
     func deactivate() {
         session = nil
         // Si Claude sigue trabajando, no volvemos a preguntar por él hasta que termine

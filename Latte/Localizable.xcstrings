@@ -11,16 +11,6 @@
         }
       }
     },
-    "%@ to turn on or off from any app" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ para activar o desactivar desde cualquier app"
-          }
-        }
-      }
-    },
     "+15 min" : {
       "localizations" : {
         "es" : {
@@ -87,6 +77,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tras %@ de inactividad"
+          }
+        }
+      }
+    },
+    "After the screen saver, ideal for OLED" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras el salvapantallas: ideal para OLED"
           }
         }
       }
@@ -284,16 +284,6 @@
         }
       }
     },
-    "Click the cup to keep your Mac awake" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulsa la taza para mantenerlo despierto"
-          }
-        }
-      }
-    },
     "Clicking the icon" : {
       "localizations" : {
         "es" : {
@@ -370,16 +360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pantalla encendida"
-          }
-        }
-      }
-    },
-    "Duration" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duración"
           }
         }
       }
@@ -480,6 +460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener despierto automáticamente"
+          }
+        }
+      }
+    },
+    "Keep awake for" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener despierto durante"
           }
         }
       }
@@ -650,6 +640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Latte: tu Mac puede dormir"
+          }
+        }
+      }
+    },
+    "Let the display turn off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar que se apague la pantalla"
           }
         }
       }
@@ -1104,6 +1104,16 @@
         }
       }
     },
+    "Since %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde las %@"
+          }
+        }
+      }
+    },
     "Space" : {
       "localizations" : {
         "es" : {
@@ -1134,6 +1144,16 @@
         }
       }
     },
+    "Start now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar ahora"
+          }
+        }
+      }
+    },
     "Start screen saver" : {
       "localizations" : {
         "es" : {
@@ -1150,6 +1170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar salvapantallas ahora"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza"
           }
         }
       }
@@ -1214,16 +1244,6 @@
         }
       }
     },
-    "Then it turns off, ideal for OLED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luego se apaga: lo ideal para OLED"
-          }
-        }
-      }
-    },
     "This Mac has no battery" : {
       "localizations" : {
         "es" : {
@@ -1260,6 +1280,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesiones con tiempo"
+          }
+        }
+      }
+    },
+    "Tomorrow, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana, %@"
           }
         }
       }
@@ -1304,6 +1334,16 @@
         }
       }
     },
+    "Turn off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        }
+      }
+    },
     "Turn off on low battery" : {
       "localizations" : {
         "es" : {
@@ -1344,12 +1384,12 @@
         }
       }
     },
-    "Turned on automatically by **%@**" : {
+    "turns Latte on or off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado automáticamente por **%@**"
+            "value" : "activa o desactiva Latte"
           }
         }
       }
@@ -1380,16 +1420,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desconocido"
-          }
-        }
-      }
-    },
-    "Until" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasta las"
           }
         }
       }
@@ -1510,6 +1540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ventana"
+          }
+        }
+      }
+    },
+    "Works in any app" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona desde cualquier app"
           }
         }
       }

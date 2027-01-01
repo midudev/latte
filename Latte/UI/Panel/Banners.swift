@@ -1,26 +1,19 @@
 import SwiftUI
 
-/// Avisos contextuales: activación automática por apps y batería baja.
+/// Avisos contextuales: pregunta sobre Claude, automatización en pausa y batería baja.
 struct Banners: View {
     @Environment(WakeController.self) private var wake
 
     var body: some View {
-        VStack(spacing: 8) {
+        // Sin contenedor: cuando no hay avisos no queda un hueco en el panel.
+        Group {
             if wake.claudeQuestion != nil {
                 ClaudeQuestion()
             }
 
-            if wake.isAutomatic, let app = wake.automaticApps.first {
-                banner(tint: wake.mode.tint) {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
-                        .resizable()
-                        .frame(width: 22, height: 22)
-                } text: {
-                    Text("Turned on automatically by **\(app.name)**")
-                }
-            } else if wake.session == nil, !wake.suppressedTriggers.isEmpty, !wake.triggers.running.isEmpty {
+            if wake.session == nil, !wake.isAutomatic, !wake.suppressedTriggers.isEmpty, !wake.triggers.running.isEmpty {
                 banner(tint: .gray) {
-                    Image(systemName: "pause.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "pause.circle.fill").foregroundStyle(.softLabel)
                 } text: {
                     Text("Automation paused until you quit \(wake.triggers.running.map(\.name).formatted(.list(type: .and)))")
                 }
@@ -56,7 +49,7 @@ struct Banners: View {
             icon()
             text()
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.softLabel)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -75,29 +68,35 @@ private struct ClaudeQuestion: View {
             HStack(spacing: 10) {
                 Image(systemName: "sparkle")
                     .font(.title3)
-                    .foregroundStyle(wake.mode.tint)
+                    .foregroundStyle(wake.mode.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.callout.weight(.semibold))
                     Text("Keep your Mac awake until it finishes, plus \(ClaudePolicy.graceMinutes) minutes?")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.softLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             HStack(spacing: 8) {
-                Spacer()
-                Button("Not now") { wake.declineClaude() }
-                    .buttonStyle(.glass)
-                Button("Keep awake") { wake.keepAwakeForClaude() }
-                    .buttonStyle(.glassProminent)
-                    .tint(wake.mode.tint)
+                answer("Not now", .normal) { wake.declineClaude() }
+                answer("Keep awake", .prominent) { wake.keepAwakeForClaude() }
             }
-            .controlSize(.small)
         }
         .padding(12)
         .card(tint: wake.mode.tint, cornerRadius: 12)
+    }
+
+    private func answer(
+        _ title: LocalizedStringKey, _ emphasis: PanelButtonStyle.Emphasis, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.callout.weight(.medium))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PanelButtonStyle(emphasis: emphasis, mode: wake.mode, height: 28, cornerRadius: 8))
     }
 
     private var title: String {
