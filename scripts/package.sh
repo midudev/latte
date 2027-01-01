@@ -8,6 +8,7 @@
 # solo si encuentra estas variables de entorno; sin ellas, la app lleva firma ad hoc:
 #   SIGN_IDENTITY   "Developer ID Application: Nombre (TEAMID)", ya en el llavero
 #   TEAM_ID         equipo de Apple Developer
+#   NOTARY_PROFILE  perfil de notarytool guardado en el llavero, o bien:
 #   NOTARY_KEY      ruta al .p8 de una clave de la API de App Store Connect
 #   NOTARY_KEY_ID   id de esa clave
 #   NOTARY_ISSUER   issuer id de la cuenta
@@ -24,13 +25,17 @@ NAME="Latte-$VERSION"
 
 sign=()
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-  sign=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=$SIGN_IDENTITY" "DEVELOPMENT_TEAM=${TEAM_ID:?falta TEAM_ID}" "OTHER_CODE_SIGN_FLAGS=--timestamp")
+  # Sin los derechos que añade Xcode para depurar (get-task-allow): Apple no notariza con ellos.
+  sign=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=$SIGN_IDENTITY" "DEVELOPMENT_TEAM=${TEAM_ID:?falta TEAM_ID}"
+    "OTHER_CODE_SIGN_FLAGS=--timestamp" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
 fi
 notary=()
-if [[ -n "${NOTARY_KEY:-}" ]]; then
-  [[ -n "${SIGN_IDENTITY:-}" ]] || { echo "Para notarizar hace falta firmar (SIGN_IDENTITY)"; exit 1; }
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+  notary=(--keychain-profile "$NOTARY_PROFILE")
+elif [[ -n "${NOTARY_KEY:-}" ]]; then
   notary=(--key "$NOTARY_KEY" --key-id "${NOTARY_KEY_ID:?falta NOTARY_KEY_ID}" --issuer "${NOTARY_ISSUER:?falta NOTARY_ISSUER}")
 fi
+if (( ${#notary[@]} )) && [[ -z "${SIGN_IDENTITY:-}" ]]; then echo "Para notarizar hace falta firmar (SIGN_IDENTITY)"; exit 1; fi
 
 notarize() {  # $1: zip o dmg. Espera a Apple y falla con su informe si no lo acepta.
   local out id status
