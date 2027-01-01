@@ -47,6 +47,7 @@ struct PowerDial: View {
     private var centerText: String {
         guard wake.isActive else { return String(localized: "Turn on") }
         if let remaining = wake.remaining { return Format.countdown(remaining) }
+        if let name = wake.claudeName { return name }
         return wake.isAutomatic ? String(localized: "Automatic") : String(localized: "No limit")
     }
 

@@ -37,6 +37,7 @@ Click the cup in the menu bar and your Mac stays awake. You choose for how long 
 - **Time left** on the dial and next to the menu bar icon.
 - **Global shortcut** (⌃⌥⌘L) from any app, no accessibility permissions needed.
 - **Automatic** while the apps you choose are open: Keynote, Zoom, OBS…
+- **While Claude works**: detects Claude Code (terminal or app) and Claude app replies, and offers to keep your Mac awake until it finishes, plus 15 min just in case. Or turns on by itself, if you prefer.
 - **Low battery**: pauses below 20% and lets you know.
 - **Lightweight**: 0% CPU at idle and about 13 MB of memory.
 - **In English and Spanish**, following your system language.

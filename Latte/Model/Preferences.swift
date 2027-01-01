@@ -29,6 +29,11 @@ final class Preferences {
     var lowBatteryEnabled: Bool { didSet { defaults.set(lowBatteryEnabled, forKey: Key.lowBatteryEnabled) } }
     var lowBatteryThreshold: Int { didSet { defaults.set(lowBatteryThreshold, forKey: Key.lowBatteryThreshold) } }
 
+    /// Vigilar si Claude (Code o la app) está trabajando.
+    var claudeWatch: Bool { didSet { defaults.set(claudeWatch, forKey: Key.claudeWatch) } }
+    /// Al empezar a trabajar Claude: activar Latte sin preguntar (`false` = preguntar).
+    var claudeAutoStart: Bool { didSet { defaults.set(claudeAutoStart, forKey: Key.claudeAutoStart) } }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -43,6 +48,8 @@ final class Preferences {
             Key.oledKeepDisplayOn: false,
             Key.lowBatteryEnabled: true,
             Key.lowBatteryThreshold: 20,
+            Key.claudeWatch: false,
+            Key.claudeAutoStart: false,
         ])
 
         mode = WakeMode(rawValue: defaults.string(forKey: Key.mode) ?? "") ?? .display
@@ -56,6 +63,8 @@ final class Preferences {
         oledKeepDisplayOn = defaults.bool(forKey: Key.oledKeepDisplayOn)
         lowBatteryEnabled = defaults.bool(forKey: Key.lowBatteryEnabled)
         lowBatteryThreshold = defaults.integer(forKey: Key.lowBatteryThreshold)
+        claudeWatch = defaults.bool(forKey: Key.claudeWatch)
+        claudeAutoStart = defaults.bool(forKey: Key.claudeAutoStart)
         triggerApps = Self.load([TriggerApp].self, from: defaults, key: Key.triggerApps) ?? []
         // Sin valor guardado → atajo por defecto. Guardado como `null` → sin atajo.
         if defaults.object(forKey: Key.hotKey) == nil {
@@ -67,6 +76,9 @@ final class Preferences {
 
     /// Presets de inicio del salvapantallas (segundos). 0 = el de macOS.
     static let oledDelayOptions = [0, 30, 60, 120, 300, 600, 900, 1800]
+
+    /// Margen tras terminar Claude antes de dejar dormir al Mac (minutos).
+    static let claudeGraceMinutes = 15
 
     // MARK: - Persistencia
 
@@ -84,6 +96,8 @@ final class Preferences {
         static let triggerApps = "triggerApps"
         static let lowBatteryEnabled = "lowBatteryEnabled"
         static let lowBatteryThreshold = "lowBatteryThreshold"
+        static let claudeWatch = "claudeWatch"
+        static let claudeAutoStart = "claudeAutoStart"
     }
 
     private func save<T: Encodable>(_ value: T, forKey key: String) {

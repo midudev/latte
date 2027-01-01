@@ -37,6 +37,7 @@ El **modo OLED** es para descargas, compilaciones, renders o música: el Mac sig
 - **Tiempo restante** en el dial y junto al icono de la barra de menús.
 - **Atajo global** (⌃⌥⌘L) desde cualquier app, sin permisos de accesibilidad.
 - **Automático** mientras estén abiertas las apps que elijas: Keynote, Zoom, OBS…
+- **Mientras Claude trabaja**: detecta Claude Code (terminal o app) y las respuestas de la app de Claude, y te ofrece mantener el Mac despierto hasta que termine, más 15 min por si acaso. O se activa solo, si lo prefieres.
 - **Batería baja**: se pausa por debajo del 20 % y te avisa.
 - **Ligera**: 0 % de CPU en reposo y unos 13 MB de memoria.
 - **En español e inglés**, según el idioma del sistema.

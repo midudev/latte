@@ -29,8 +29,47 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private lazy var center: UNUserNotificationCenter = {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
+        let keepAwake = UNNotificationAction(
+            identifier: Self.keepAwakeAction,
+            title: String(localized: "Keep awake"),
+            options: []
+        )
+        let claude = UNNotificationCategory(
+            identifier: Self.claudeCategory, actions: [keepAwake], intentIdentifiers: []
+        )
+        center.setNotificationCategories([claude])
         return center
     }()
+
+    nonisolated private static let claudeCategory = "claude"
+    nonisolated private static let claudeRequest = "claude-working"
+    nonisolated private static let keepAwakeAction = "keep-awake"
+    nonisolated private static let questionKey = "question"
+
+    /// Se pulsó «Mantener despierto» en el aviso de Claude (con el identificador de su pregunta).
+    var onKeepAwakeForClaude: ((UUID) -> Void)?
+    /// Se pulsó el cuerpo del aviso de Claude.
+    var onOpenClaudeQuestion: (() -> Void)?
+
+    /// Pregunta si mantener despierto el Mac mientras Claude trabaja.
+    func askAboutClaude(_ question: UUID) {
+        let content = UNMutableNotificationContent()
+        content.userInfo = [Self.questionKey: question.uuidString]
+        content.title = String(localized: "Claude is working")
+        content.body = String(localized: "Keep your Mac awake until it finishes, plus \(Preferences.claudeGraceMinutes) minutes?")
+        content.categoryIdentifier = Self.claudeCategory
+        content.sound = .default
+        center.add(UNNotificationRequest(identifier: Self.claudeRequest, content: content, trigger: nil))
+        claudeQuestionPosted = true
+    }
+
+    private var claudeQuestionPosted = false
+
+    func withdrawClaudeQuestion() {
+        guard claudeQuestionPosted else { return }
+        claudeQuestionPosted = false
+        center.removeDeliveredNotifications(withIdentifiers: [Self.claudeRequest])
+    }
 
     @discardableResult
     func requestAuthorization() async -> Bool {
@@ -43,6 +82,23 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         content.body = body
         content.sound = .default
         center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let content = response.notification.request.content
+        guard content.categoryIdentifier == Self.claudeCategory else { return }
+        let action = response.actionIdentifier
+        let question = (content.userInfo[Self.questionKey] as? String).flatMap(UUID.init(uuidString:))
+        await MainActor.run {
+            switch action {
+            case Self.keepAwakeAction: if let question { onKeepAwakeForClaude?(question) }
+            case UNNotificationDefaultActionIdentifier: onOpenClaudeQuestion?()
+            default: break
+            }
+        }
     }
 
     nonisolated func userNotificationCenter(

@@ -17,6 +17,23 @@ final class WakeController {
         var preset: Int?
     }
 
+    /// Latte se mantiene activo por Claude: mientras trabaja y un margen después.
+    struct ClaudeHold: Equatable {
+        /// Cuándo termina el margen; `nil` mientras Claude sigue trabajando.
+        var graceEnd: Date?
+        /// Qué Claude trabajaba por última vez (para el nombre en la barra de menús).
+        var source: ClaudeActivityMonitor.Source
+    }
+
+    /// «No» a un Claude concreto (apagar Latte o «Ahora no» mientras trabaja).
+    struct ClaudeDecline: Equatable {
+        var source: ClaudeActivityMonitor.Source
+        /// Cuándo volver a preguntar, para que varias sesiones encadenadas no dejen el «no» en
+        /// pie para siempre. En automático es `nil` (hasta que termine): no se pregunta, así
+        /// que al caducar Latte se encendería solo después de apagarlo a mano.
+        var until: Date?
+    }
+
     enum EndReason {
         case expired
         case lowBattery(Int)
@@ -24,8 +41,9 @@ final class WakeController {
 
     let preferences: Preferences
     let screenSaver = ScreenSaverController()
-    let battery = BatteryMonitor()
+    let battery: any BatteryReading
     let triggers = AppTriggerMonitor()
+    let claude: any ClaudeActivity
 
     /// Sesión manual en curso.
     private(set) var session: Session?
@@ -37,6 +55,14 @@ final class WakeController {
     private(set) var suppressedTriggers: Set<String> = []
     /// Segundos de inactividad tras los que macOS lanza el salvapantallas (0 = nunca).
     private(set) var systemScreenSaverDelay: Int?
+    /// Mantener despierto mientras Claude trabaja (y el margen al terminar).
+    private(set) var claudeHold: ClaudeHold?
+    /// El usuario ha dicho que no (o ha apagado Latte) mientras trabajaba este Claude.
+    private(set) var claudeDeclined: ClaudeDecline?
+
+    /// Pregunta abierta sobre Claude (panel y notificación). Cada vez que la pregunta pasa
+    /// a estar pendiente tiene un identificador nuevo: una respuesta a otra anterior no vale.
+    private(set) var claudeQuestion: UUID?
 
     @ObservationIgnored var onSessionEnded: ((EndReason) -> Void)?
 
@@ -45,10 +71,13 @@ final class WakeController {
     @ObservationIgnored var showsLiveClock = false {
         didSet {
             guard showsLiveClock != oldValue else { return }
-            now = Date()
+            now = clock()
             scheduleTick()
         }
     }
+
+    /// Hora actual. En pruebas se sustituye por un reloj que avanza a voluntad.
+    @ObservationIgnored private let clock: () -> Date
 
     @ObservationIgnored private var displayAssertion: PowerAssertion?
     @ObservationIgnored private var systemAssertion: PowerAssertion?
@@ -60,8 +89,17 @@ final class WakeController {
     @ObservationIgnored private var observers: [AnyObject] = []
     @ObservationIgnored private var wakeToken: NSObjectProtocol?
 
-    init(preferences: Preferences) {
+    init(
+        preferences: Preferences,
+        claude: any ClaudeActivity = ClaudeActivityMonitor(),
+        battery: any BatteryReading = BatteryMonitor(),
+        clock: @escaping () -> Date = Date.init
+    ) {
+        self.clock = clock
         self.preferences = preferences
+        self.claude = claude
+        self.battery = battery
+        now = clock()
         systemScreenSaverDelay = ScreenSaverController.systemDelay()
         batteryWasLow = isBatteryLow
         triggers.watched = preferences.triggerApps
@@ -75,8 +113,21 @@ final class WakeController {
                 suppressedTriggers.formIntersection(ids)
                 applyPower()
             },
+            // Solo se vigila con la detección activada.
+            Observer({ [preferences] in preferences.claudeWatch }) { [weak self] watch in
+                self?.claudeWatchChanged(watch)
+            },
+            Observer({ [claude] in claude.working }) { [weak self] source in
+                self?.claudeWorkingChanged(source)
+            },
             Observer({ [battery] in battery.status }) { [weak self] _ in
                 self?.batteryChanged()
+            },
+            // Se decide por lo que pasa a estar pendiente, no por cuándo empieza Claude:
+            // también al arrancar con Claude ya trabajando, al expirar una sesión manual
+            // o al recuperar la alimentación.
+            Observer({ [weak self] in self?.claudeIsUnattended ?? false }) { [weak self] unattended in
+                self?.claudeUnattendedChanged(unattended)
             },
             Observer({ [preferences] in preferences.lowBatteryEnabled }) { [battery] enabled in
                 battery.isMonitoring = enabled
@@ -117,19 +168,55 @@ final class WakeController {
         session == nil && !automaticApps.isEmpty && !isBatteryLow
     }
 
-    var isActive: Bool { session != nil || isAutomatic }
+    /// Activo por Claude (sin batería baja, igual que las apps disparadoras).
+    var isClaudeHolding: Bool { claudeHold != nil && !isBatteryLow }
+
+    var isActive: Bool { session != nil || isAutomatic || isClaudeHolding }
+
+    /// «Claude Code» o «Claude» si Latte está activo por Claude (sin sesión manual).
+    var claudeName: String? {
+        guard session == nil, isClaudeHolding, let hold = claudeHold else { return nil }
+        return hold.source == .app ? "Claude" : "Claude Code"
+    }
+
+    /// Hay una pregunta abierta sobre Claude.
+    var claudeNeedsAnswer: Bool { claudeQuestion != nil }
+
+    /// Claude trabaja, Latte está apagado y el usuario no ha dicho que no. Con batería baja
+    /// no cuenta: activar Latte no tendría efecto. Contará al recuperar la alimentación.
+    private var claudeIsUnattended: Bool {
+        preferences.claudeWatch && claude.isWorking && claudeHold == nil && !isClaudeDeclined && !isActive
+            && !isBatteryLow
+    }
+
+    /// El «no» sigue en pie: es para el Claude que trabaja ahora y no ha caducado.
+    private var isClaudeDeclined: Bool {
+        guard let decline = claudeDeclined, let working = claude.working else { return false }
+        return decline.source == working && decline.until.map { now < $0 } ?? true
+    }
+
+    /// Fin que se muestra: el de la sesión manual o, sin ella, el margen tras Claude.
+    private var displayedEnd: (start: Date, end: Date)? {
+        if let session {
+            return session.end.map { (session.start, $0) }
+        }
+        if isClaudeHolding, let end = claudeHold?.graceEnd {
+            return (end.addingTimeInterval(-Self.claudeGrace), end)
+        }
+        return nil
+    }
 
     var remaining: TimeInterval? {
-        guard let end = session?.end else { return nil }
+        guard let end = displayedEnd?.end else { return nil }
         return max(0, end.timeIntervalSince(now))
     }
 
     /// Fracción de tiempo que queda (1 = recién empezada).
     var progress: Double {
-        guard let session, let end = session.end else { return 1 }
-        let total = end.timeIntervalSince(session.start)
+        guard let range = displayedEnd else { return 1 }
+        let total = range.end.timeIntervalSince(range.start)
         guard total > 0 else { return 0 }
-        return min(1, max(0, end.timeIntervalSince(now) / total))
+        return min(1, max(0, range.end.timeIntervalSince(now) / total))
     }
 
     var isBatteryLow: Bool {
@@ -167,7 +254,8 @@ final class WakeController {
     /// Activa una sesión de `minutes` minutos (0 = sin límite).
     func start(minutes: Int) {
         preferences.lastDuration = minutes
-        now = Date()
+        claudeHold = nil
+        now = clock()
         session = Session(
             start: now,
             end: minutes > 0 ? now.addingTimeInterval(TimeInterval(minutes * 60)) : nil,
@@ -179,7 +267,8 @@ final class WakeController {
 
     /// Activa hasta una hora concreta (si ya ha pasado hoy, mañana).
     func start(until date: Date) {
-        now = Date()
+        claudeHold = nil
+        now = clock()
         var end = date
         while end <= now { end = end.addingTimeInterval(86_400) }
         session = Session(start: now, end: end, preset: nil)
@@ -189,17 +278,111 @@ final class WakeController {
 
     func deactivate() {
         session = nil
+        // Si Claude sigue trabajando, no volvemos a preguntar por él hasta que termine
+        // (o caduque el «no»).
+        declineClaude()
+        claudeHold = nil
         // Si había apps disparadoras abiertas, respetamos la decisión hasta que se cierren.
         suppressedTriggers.formUnion(triggers.running.map(\.bundleID))
         applyPower()
     }
 
     func extend(minutes: Int) {
+        if session == nil, var hold = claudeHold, let end = hold.graceEnd {
+            hold.graceEnd = max(end, clock()).addingTimeInterval(TimeInterval(minutes * 60))
+            claudeHold = hold
+            scheduleTick()
+            return
+        }
         guard var session, let end = session.end else { return }
-        session.end = max(end, Date()).addingTimeInterval(TimeInterval(minutes * 60))
+        session.end = max(end, clock()).addingTimeInterval(TimeInterval(minutes * 60))
         session.preset = nil
         self.session = session
         scheduleTick()
+    }
+
+    // MARK: - Claude
+
+    static let claudeGrace = TimeInterval(Preferences.claudeGraceMinutes * 60)
+
+    /// Mantiene el Mac despierto hasta que Claude termine, más el margen. Sustituye a la
+    /// sesión manual. Si Claude acaba de terminar, no hay nada que esperar.
+    func keepAwakeForClaude() {
+        guard let working = claude.working else { return }
+        now = clock()
+        session = nil
+        claudeHold = ClaudeHold(source: working)
+        claudeDeclined = nil
+        pausedForBattery = false
+        applyPower()
+    }
+
+    /// Respuesta «Mantener despierto» desde la notificación: solo si su pregunta sigue abierta.
+    /// Así una respuesta tardía no sustituye una sesión iniciada después.
+    func answerClaudeQuestion(_ question: UUID) {
+        guard question == claudeQuestion else { return }
+        keepAwakeForClaude()
+    }
+
+    /// «Ahora no»: no volver a preguntar por el Claude que trabaja ahora hasta que termine
+    /// (si se pregunta, como mucho durante el margen). Otro Claude que empiece sí cuenta.
+    func declineClaude() {
+        now = clock()
+        let until = preferences.claudeAutoStart ? nil : now.addingTimeInterval(Self.claudeGrace)
+        claudeDeclined = claude.working.map { ClaudeDecline(source: $0, until: until) }
+        scheduleTick()
+    }
+
+    /// Al desactivar la detección deja de sondear y, si Latte seguía activo por Claude,
+    /// solo queda el margen con un fin fijo: ningún trabajo posterior lo renueva.
+    private func claudeWatchChanged(_ watch: Bool) {
+        claude.isMonitoring = watch
+        guard !watch else { return }
+        now = clock()
+        if claudeHold != nil, claudeHold?.graceEnd == nil {
+            claudeHold?.graceEnd = now.addingTimeInterval(Self.claudeGrace)
+        }
+        claudeDeclined = nil
+        applyPower()
+    }
+
+    private func claudeWorkingChanged(_ source: ClaudeActivityMonitor.Source?) {
+        now = clock()
+        if let source {
+            // Claude Code va por delante de la app: si solo queda la app, ha terminado.
+            if source == .app, claudeDeclined?.source == .code { claudeDeclined = nil }
+            claudeIsWorking(source)
+        } else {
+            if claudeHold != nil, claudeHold?.graceEnd == nil {
+                claudeHold?.graceEnd = now.addingTimeInterval(Self.claudeGrace)
+            }
+            claudeDeclined = nil
+        }
+        applyPower()
+    }
+
+    /// Claude trabaja: si Latte ya estaba activo por él, deja de contar el margen.
+    private func claudeIsWorking(_ source: ClaudeActivityMonitor.Source) {
+        // Un aviso tardío del monitor tras desactivar la detección no cuenta.
+        guard preferences.claudeWatch, claudeHold != nil else { return }
+        claudeHold?.graceEnd = nil
+        claudeHold?.source = source
+    }
+
+    /// Claude ha pasado a trabajar sin que Latte esté activo: en automático se activa;
+    /// si no, se abre una pregunta nueva. Al dejar de estarlo, la pregunta se cierra.
+    private func claudeUnattendedChanged(_ unattended: Bool) {
+        guard unattended else {
+            claudeQuestion = nil
+            return
+        }
+        if preferences.claudeAutoStart {
+            now = clock()
+            claudeHold = ClaudeHold(source: claude.working ?? .code)
+            applyPower()
+        } else {
+            claudeQuestion = UUID()
+        }
     }
 
     /// Relee ajustes del sistema y batería (al abrir el panel, por ejemplo).
@@ -207,12 +390,13 @@ final class WakeController {
         systemScreenSaverDelay = ScreenSaverController.systemDelay()
         battery.refresh()
         triggers.refresh()
-        now = Date()
+        now = clock()
     }
 
     // MARK: - Energía
 
     private func applyPower() {
+        discardGraceExpiredWhilePaused()
         let active = isActive
         let wantsDisplay = active && needsDisplayAssertion
 
@@ -232,6 +416,13 @@ final class WakeController {
 
         if !active { saverArmed = true }
         scheduleTick()
+    }
+
+    /// El margen ha vencido con Latte en pausa por batería baja: se olvida sin avisar, para
+    /// que no se reactive un instante ni anuncie el final al recuperar la alimentación.
+    private func discardGraceExpiredWhilePaused() {
+        guard systemAssertion == nil, let end = claudeHold?.graceEnd, clock() >= end else { return }
+        claudeHold = nil
     }
 
     private var needsDisplayAssertion: Bool {
@@ -292,13 +483,21 @@ final class WakeController {
     }
 
     private func nextTickInterval() -> TimeInterval? {
-        guard isActive else { return nil }
         var next = TimeInterval.infinity
+        // Al caducar el «no» hay que volver a mirar a Claude, aunque Latte esté apagado.
+        if let until = claudeDeclined?.until {
+            next = max(0, until.timeIntervalSince(clock())) + 0.05
+        }
+        guard isActive else { return next.isFinite ? next : nil }
 
         if showsLiveClock { next = 1 }
 
-        if let end = session?.end {
-            let remaining = max(0, end.timeIntervalSinceNow)
+        if let end = claudeHold?.graceEnd {
+            next = min(next, max(0, end.timeIntervalSince(clock())) + 0.05)
+        }
+
+        if let end = displayedEnd?.end {
+            let remaining = max(0, end.timeIntervalSince(clock()))
             next = min(next, remaining + 0.05)
             if preferences.showTimeInMenuBar {
                 // `Format.compact` cambia al cruzar cada minuto (y cada segundo en el último).
@@ -324,12 +523,29 @@ final class WakeController {
         return next.isFinite ? next : nil
     }
 
-    private func tick() {
-        now = Date()
+    /// Lo llama el temporizador al llegar la hora prevista; las pruebas, tras avanzar el reloj.
+    func tick() {
+        now = clock()
+        if let until = claudeDeclined?.until, now >= until { claudeDeclined = nil }
+        discardGraceExpiredWhilePaused()
+        var expired = false
+        if let end = claudeHold?.graceEnd, now >= end {
+            claudeHold = nil
+            expired = true
+        }
         if let end = session?.end, now >= end {
             session = nil
+            expired = true
+        }
+        if expired {
+            // En automático, si Claude sigue trabajando, Latte pasa a estar activo por él
+            // ahora mismo: así no se avisa de que el Mac puede dormir para reactivarse después.
+            if claudeIsUnattended, preferences.claudeAutoStart {
+                claudeUnattendedChanged(true)
+            }
             applyPower()
-            onSessionEnded?(.expired)
+            // Solo avisamos si de verdad el Mac ya puede dormir.
+            if !isActive { onSessionEnded?(.expired) }
             return
         }
         checkScreenSaverTrigger()

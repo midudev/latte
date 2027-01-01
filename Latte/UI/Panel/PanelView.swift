@@ -131,6 +131,24 @@ private struct SessionDetail: View {
                     Label("No time limit", systemImage: "infinity")
                         .foregroundStyle(.secondary)
                 }
+            } else if wake.isClaudeHolding, let end = wake.claudeHold?.graceEnd {
+                HStack(spacing: 10) {
+                    Group {
+                        if !wake.preferences.claudeWatch {
+                            // Detección apagada: no sabemos si Claude ha terminado.
+                            Label("Claude detection off · until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "sparkle")
+                        } else {
+                            Label("Claude finished · until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "sparkle")
+                        }
+                    }
+                        .foregroundStyle(.secondary)
+                    Button("+15 min") { wake.extend(minutes: 15) }
+                        .buttonStyle(.glass)
+                        .controlSize(.small)
+                }
+            } else if wake.isClaudeHolding {
+                Label("While Claude works, then \(Preferences.claudeGraceMinutes) min more", systemImage: "sparkle")
+                    .foregroundStyle(.secondary)
             } else if wake.isAutomatic {
                 Label(automaticText, systemImage: "app.badge.checkmark")
                     .foregroundStyle(.secondary)
