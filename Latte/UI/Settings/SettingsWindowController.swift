@@ -39,8 +39,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 720, height: 540))
-        window.setFrameAutosaveName("LatteSettings")
+        // Centrada la primera vez; después, donde la dejó el usuario.
         window.center()
+        window.setFrameAutosaveName("LatteSettings")
         window.delegate = self
         titleObserver = Observer({ [navigation] in navigation.selection.title }) { [weak window] title in
             window?.title = title

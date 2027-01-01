@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Campo para grabar un atajo de teclado global.
 struct ShortcutRecorder: View {
+    @Environment(\.appearsActive) private var isWindowActive
     @Binding var combo: HotKeyCombo?
 
     @State private var isRecording = false
@@ -32,6 +33,8 @@ struct ShortcutRecorder: View {
             }
         }
         .onDisappear(perform: stopRecording)
+        // Al pasar a otra app se deja de grabar: mientras tanto el atajo actual no funciona.
+        .onChange(of: isWindowActive) { if !isWindowActive { stopRecording() } }
     }
 
     private var title: Text {
@@ -57,6 +60,7 @@ struct ShortcutRecorder: View {
     }
 
     private func stopRecording() {
+        guard isRecording else { return }
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         isRecording = false
