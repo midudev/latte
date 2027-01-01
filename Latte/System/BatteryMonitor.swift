@@ -33,6 +33,11 @@ final class BatteryMonitor: BatteryReading {
         refresh()
     }
 
+    isolated deinit {
+        // IOKit guarda un puntero sin retener a este objeto.
+        stopListening()
+    }
+
     private func startListening() {
         refresh()
         let context = Unmanaged.passUnretained(self).toOpaque()

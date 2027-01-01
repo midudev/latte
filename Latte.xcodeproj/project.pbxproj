@@ -6,42 +6,46 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		LA7E00000000000000000023 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = LA7E0000000000000000001F /* AppIcon.icon */; };
+		LA7E00000000000000000024 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = LA7E00000000000000000020 /* Assets.xcassets */; };
+		LA7E00000000000000000025 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = LA7E00000000000000000021 /* InfoPlist.xcstrings */; };
+		LA7E00000000000000000026 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = LA7E00000000000000000022 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		LA7E00000000000000000001 /* Latte.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Latte.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		LA7E00000000000000000010 /* LatteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LatteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		LA7E0000000000000000001F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		LA7E00000000000000000020 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		LA7E00000000000000000021 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		LA7E00000000000000000022 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		LA7E00000000000000000015 /* Exceptions for "Latte" folder in "LatteTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Model/Models.swift,
-				Model/Preferences.swift,
-				Model/WakeController.swift,
-				System/AppTriggerMonitor.swift,
-				System/BatteryMonitor.swift,
-				System/ClaudeActivityMonitor.swift,
-				System/HotKeyCenter.swift,
-				System/Observer.swift,
-				System/PowerAssertion.swift,
-				System/ScreenSaverController.swift,
-			);
-			target = LA7E00000000000000000017 /* LatteTests */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		LA7E00000000000000000002 /* Latte */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				LA7E00000000000000000015 /* Exceptions for "Latte" folder in "LatteTests" target */,
-			);
-			path = Latte;
-			sourceTree = "<group>";
-		};
 		LA7E00000000000000000011 /* LatteTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LatteTests;
+			sourceTree = "<group>";
+		};
+		LA7E0000000000000000001B /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		LA7E0000000000000000001C /* UI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UI;
+			sourceTree = "<group>";
+		};
+		LA7E0000000000000000001D /* Model */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Model;
+			sourceTree = "<group>";
+		};
+		LA7E0000000000000000001E /* System */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = System;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -64,6 +68,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		LA7E00000000000000000002 /* Latte */ = {
+			isa = PBXGroup;
+			children = (
+				LA7E0000000000000000001B /* App */,
+				LA7E0000000000000000001C /* UI */,
+				LA7E0000000000000000001D /* Model */,
+				LA7E0000000000000000001E /* System */,
+				LA7E0000000000000000001F /* AppIcon.icon */,
+				LA7E00000000000000000020 /* Assets.xcassets */,
+				LA7E00000000000000000021 /* InfoPlist.xcstrings */,
+				LA7E00000000000000000022 /* Localizable.xcstrings */,
+			);
+			path = Latte;
+			sourceTree = "<group>";
+		};
 		LA7E00000000000000000004 = {
 			isa = PBXGroup;
 			children = (
@@ -98,7 +117,10 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				LA7E00000000000000000002 /* Latte */,
+				LA7E0000000000000000001B /* App */,
+				LA7E0000000000000000001C /* UI */,
+				LA7E0000000000000000001D /* Model */,
+				LA7E0000000000000000001E /* System */,
 			);
 			name = Latte;
 			packageProductDependencies = (
@@ -121,6 +143,8 @@
 			);
 			fileSystemSynchronizedGroups = (
 				LA7E00000000000000000011 /* LatteTests */,
+				LA7E0000000000000000001D /* Model */,
+				LA7E0000000000000000001E /* System */,
 			);
 			name = LatteTests;
 			packageProductDependencies = (
@@ -173,6 +197,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				LA7E00000000000000000023 /* AppIcon.icon in Resources */,
+				LA7E00000000000000000024 /* Assets.xcassets in Resources */,
+				LA7E00000000000000000025 /* InfoPlist.xcstrings in Resources */,
+				LA7E00000000000000000026 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

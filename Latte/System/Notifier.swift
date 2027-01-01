@@ -1,25 +1,4 @@
-import AppKit
-import ServiceManagement
 import UserNotifications
-
-/// Abrir Latte al iniciar sesión (SMAppService).
-enum LaunchAtLogin {
-    static var status: SMAppService.Status { SMAppService.mainApp.status }
-    static var isEnabled: Bool { status == .enabled }
-    static var requiresApproval: Bool { status == .requiresApproval }
-
-    static func set(_ enabled: Bool) throws {
-        if enabled {
-            try SMAppService.mainApp.register()
-        } else {
-            try SMAppService.mainApp.unregister()
-        }
-    }
-
-    static func openSystemSettings() {
-        SMAppService.openSystemSettingsLoginItems()
-    }
-}
 
 /// Notificaciones locales (fin de sesión, pausa por batería…).
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
@@ -56,7 +35,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         let content = UNMutableNotificationContent()
         content.userInfo = [Self.questionKey: question.uuidString]
         content.title = String(localized: "Claude is working")
-        content.body = String(localized: "Keep your Mac awake until it finishes, plus \(Preferences.claudeGraceMinutes) minutes?")
+        content.body = String(localized: "Keep your Mac awake until it finishes, plus \(ClaudePolicy.graceMinutes) minutes?")
         content.categoryIdentifier = Self.claudeCategory
         content.sound = .default
         center.add(UNNotificationRequest(identifier: Self.claudeRequest, content: content, trigger: nil))
@@ -76,12 +55,17 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    /// Pide permiso la primera vez: la pausa por batería baja viene activada de fábrica, así
+    /// que puede ser el primer aviso de Latte y sin permiso macOS lo descarta en silencio.
     func post(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
-        center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        Task {
+            if await requestAuthorization() { try? await center.add(request) }
+        }
     }
 
     nonisolated func userNotificationCenter(
@@ -107,16 +91,4 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound]
     }
-}
-
-/// Enlaces a los paneles de Ajustes del Sistema.
-enum SystemSettings {
-    static func open(_ pane: String) {
-        if let url = URL(string: "x-apple.systempreferences:\(pane)") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    static func openLockScreen() { open("com.apple.Lock-Screen-Settings.extension") }
-    static func openScreenSaver() { open("com.apple.ScreenSaver-Settings.extension") }
 }

@@ -1,10 +1,18 @@
 import AppKit
 import Observation
 
+/// Lo que `WakeController` necesita saber de las apps disparadoras (simulable en pruebas).
+protocol AppTriggering: AnyObject {
+    /// Apps vigiladas que están ahora mismo en ejecución.
+    var running: [TriggerApp] { get }
+    var watched: [TriggerApp] { get set }
+    /// Relee las apps abiertas ahora.
+    func refresh()
+}
+
 /// Vigila qué apps "disparadoras" están abiertas.
 @Observable
-final class AppTriggerMonitor {
-    /// Apps vigiladas que están ahora mismo en ejecución.
+final class AppTriggerMonitor: AppTriggering {
     private(set) var running: [TriggerApp] = []
 
     var watched: [TriggerApp] = [] {
@@ -14,19 +22,17 @@ final class AppTriggerMonitor {
         }
     }
 
-    @ObservationIgnored private var tokens: [NSObjectProtocol] = []
+    @ObservationIgnored private var subscription: NSKeyValueObservation?
 
-    /// Solo escucha los lanzamientos de apps si hay alguna que vigilar.
+    /// Solo escucha si hay alguna app que vigilar. Se observa la lista de apps y no
+    /// `didLaunchApplicationNotification`, que macOS no envía para las apps sin icono en el
+    /// Dock (Docker, Ollama y otras de la barra de menús).
     private func updateSubscription() {
-        let center = NSWorkspace.shared.notificationCenter
         if watched.isEmpty {
-            tokens.forEach(center.removeObserver)
-            tokens = []
-        } else if tokens.isEmpty {
-            tokens = [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification].map { name in
-                center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.refresh() }
-                }
+            subscription = nil
+        } else if subscription == nil {
+            subscription = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.refresh() }
             }
         }
     }

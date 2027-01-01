@@ -120,34 +120,20 @@ private struct SessionDetail: View {
         Group {
             if let session = wake.session {
                 if let end = session.end {
-                    HStack(spacing: 10) {
-                        Label("Until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
-                            .foregroundStyle(.secondary)
-                        Button("+15 min") { wake.extend(minutes: 15) }
-                            .buttonStyle(.glass)
-                            .controlSize(.small)
-                    }
+                    extendable("Until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
                 } else {
                     Label("No time limit", systemImage: "infinity")
                         .foregroundStyle(.secondary)
                 }
             } else if wake.isClaudeHolding, let end = wake.claudeHold?.graceEnd {
-                HStack(spacing: 10) {
-                    Group {
-                        if !wake.preferences.claudeWatch {
-                            // Detección apagada: no sabemos si Claude ha terminado.
-                            Label("Claude detection off · until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "sparkle")
-                        } else {
-                            Label("Claude finished · until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "sparkle")
-                        }
-                    }
-                        .foregroundStyle(.secondary)
-                    Button("+15 min") { wake.extend(minutes: 15) }
-                        .buttonStyle(.glass)
-                        .controlSize(.small)
-                }
+                let time = end.formatted(date: .omitted, time: .shortened)
+                // Con la detección apagada no sabemos si Claude ha terminado.
+                extendable(
+                    wake.preferences.claudeWatch ? "Claude finished · until \(time)" : "Claude detection off · until \(time)",
+                    systemImage: "sparkle"
+                )
             } else if wake.isClaudeHolding {
-                Label("While Claude works, then \(Preferences.claudeGraceMinutes) min more", systemImage: "sparkle")
+                Label("While Claude works, then \(ClaudePolicy.graceMinutes) min more", systemImage: "sparkle")
                     .foregroundStyle(.secondary)
             } else if wake.isAutomatic {
                 Label(automaticText, systemImage: "app.badge.checkmark")
@@ -160,6 +146,16 @@ private struct SessionDetail: View {
         .font(.callout)
         .lineLimit(1)
         .frame(height: 24)
+    }
+
+    private func extendable(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        HStack(spacing: 10) {
+            Label(title, systemImage: systemImage)
+                .foregroundStyle(.secondary)
+            Button("+15 min") { wake.extend(minutes: 15) }
+                .buttonStyle(.glass)
+                .controlSize(.small)
+        }
     }
 
     /// Concuerda con el número de apps: «Mientras Keynote siga abierta», «Mientras Keynote y Zoom sigan abiertas».

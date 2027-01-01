@@ -7,7 +7,6 @@ struct DurationGrid: View {
     @State private var showsUntil = false
     @State private var untilDate = Calendar.current.date(byAdding: .hour, value: 1, to: .now) ?? .now
 
-    private static let presets = [0, 15, 30, 60, 120, 240, 480]
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
     var body: some View {
@@ -18,7 +17,7 @@ struct DurationGrid: View {
                 .textCase(.uppercase)
 
             LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Self.presets, id: \.self) { minutes in
+                ForEach(Preferences.durationOptions, id: \.self) { minutes in
                     chip(isSelected: wake.session?.preset == minutes) {
                         wake.start(minutes: minutes)
                         showsUntil = false

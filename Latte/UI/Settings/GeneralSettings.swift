@@ -7,13 +7,11 @@ struct GeneralSettings: View {
     @State private var launchNeedsApproval = LaunchAtLogin.requiresApproval
     @State private var launchError: String?
 
-    private static let durations = [0, 15, 30, 60, 120, 240, 480]
-
     /// Presets más el valor actual, por si no es uno de ellos.
     private var durationOptions: [Int] {
-        Self.durations.contains(preferences.lastDuration)
-            ? Self.durations
-            : (Self.durations + [preferences.lastDuration]).sorted()
+        let options = Preferences.durationOptions
+        let current = preferences.lastDuration
+        return options.contains(current) ? options : (options + [current]).sorted()
     }
 
     var body: some View {

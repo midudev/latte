@@ -21,14 +21,14 @@ final class SlowSampler: ClaudeActivitySampling, @unchecked Sendable {
 
     func finish() { finished.signal() }
 
-    func sample(desktopAppPrefix: String?) -> ClaudeActivityMonitor.Source? {
+    func sample(desktopApp: DesktopApp?) -> ClaudeSample {
         lock.withLock {
             _samples += 1
             if Thread.isMainThread { _ranOnMain = true }
         }
         // Con límite: si el muestreo volviera al hilo principal, el test falla en vez de colgarse.
         _ = finished.wait(timeout: .now() + 5)
-        return result
+        return ClaudeSample(working: result, isOpen: true)
     }
 
     func reset() { lock.withLock { _resets += 1 } }

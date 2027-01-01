@@ -1,10 +1,25 @@
 import AppKit
-import IOKit
 import Observation
+import OSLog
+
+/// Lo que `WakeController` necesita del salvapantallas y las pantallas (simulable en pruebas).
+protocol ScreenSaving: AnyObject {
+    var isRunning: Bool { get }
+    var isScreenLocked: Bool { get }
+    var areDisplaysAsleep: Bool { get }
+    /// Inicia el salvapantallas ahora mismo.
+    func start()
+    /// Comprueba si el salvapantallas está realmente en pantalla.
+    func sync()
+    /// Segundos de inactividad tras los que macOS inicia el salvapantallas (0 = nunca).
+    func systemDelay() -> Int?
+    /// Segundos que lleva el usuario sin tocar teclado ni ratón.
+    func userIdleTime() -> TimeInterval
+}
 
 /// Arranca el salvapantallas de macOS y sigue su estado, el de las pantallas y el bloqueo.
 @Observable
-final class ScreenSaverController {
+final class ScreenSaverController: ScreenSaving {
     private(set) var isRunning = false
     private(set) var isScreenLocked = false
     private(set) var areDisplaysAsleep = false
@@ -31,55 +46,37 @@ final class ScreenSaverController {
         sync()
     }
 
-    /// Inicia el salvapantallas ahora mismo.
     func start() {
         markStarted()
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: Self.engineURL, configuration: configuration) { _, error in
-            if let error { NSLog("Latte: couldn't start the screen saver: \(error)") }
+            if let error { Logger(category: "screensaver").error("Couldn't start the screen saver: \(error)") }
         }
     }
 
-    /// Comprueba si el salvapantallas está realmente en pantalla. El proceso
-    /// `ScreenSaverEngine` puede seguir vivo después de cerrarse, así que miramos sus ventanas.
+    /// El proceso `ScreenSaverEngine` puede seguir vivo después de cerrarse, así que miramos
+    /// sus ventanas.
     func sync() {
         guard Date().timeIntervalSince(lastStartSignal) > 4 else { return }
         let visible = Self.engineHasVisibleWindows()
         if visible != isRunning { isRunning = visible }
     }
 
-    /// Segundos de inactividad tras los que macOS inicia el salvapantallas (0 = nunca).
-    static func systemDelay() -> Int? {
+    func systemDelay() -> Int? {
         let domain = "com.apple.screensaver" as CFString
         CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
         let value = CFPreferencesCopyValue("idleTime" as CFString, domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
         return (value as? NSNumber)?.intValue
     }
 
-    /// Segundos de inactividad del usuario, con el mismo contador que usa macOS para
-    /// el salvapantallas y el apagado de pantalla (`HIDIdleTime`, que también respeta
-    /// la actividad declarada por otras apps, como las de vídeo).
-    nonisolated static func userIdleTime() -> TimeInterval {
-        if let nanoseconds = hidIdleTime() { return TimeInterval(nanoseconds) / 1_000_000_000 }
-        guard let anyInput = CGEventType(rawValue: ~0) else { return 0 } // kCGAnyInputEventType
-        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
-    }
+    func userIdleTime() -> TimeInterval { UserActivity.idleTime() }
 
     // MARK: - Privado
 
     private func markStarted() {
         lastStartSignal = Date()
         isRunning = true
-    }
-
-    nonisolated private static func hidIdleTime() -> UInt64? {
-        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOHIDSystem"))
-        guard service != 0 else { return nil }
-        defer { IOObjectRelease(service) }
-        let value = IORegistryEntryCreateCFProperty(service, "HIDIdleTime" as CFString, kCFAllocatorDefault, 0)?
-            .takeRetainedValue()
-        return (value as? NSNumber)?.uint64Value
     }
 
     private static func engineHasVisibleWindows() -> Bool {

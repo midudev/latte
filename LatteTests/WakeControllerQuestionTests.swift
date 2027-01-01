@@ -96,6 +96,46 @@ struct WakeControllerQuestionTests {
         #expect(ended == 0)
     }
 
+    /// Elegir «automáticamente» con la pregunta abierta es responderla.
+    @Test func switchingToAutomaticAnswersTheOpenQuestion() async {
+        let wake = makeWake()
+        await settle()
+        claude.working = .code
+        await settle()
+        #expect(wake.claudeQuestion != nil)
+
+        preferences.claudeAutoStart = true
+        await settle()
+        #expect(wake.isClaudeHolding)
+        #expect(wake.claudeQuestion == nil)
+    }
+
+    /// Claude Code termina y sigue la app, con la pregunta sin responder: no se repite el aviso.
+    @Test func anotherClaudeDoesNotRepeatAnOpenQuestion() async {
+        let wake = makeWake()
+        await settle()
+        claude.working = .code
+        await settle()
+        let question = wake.claudeQuestion
+        claude.working = .app
+        await settle()
+        #expect(question != nil && wake.claudeQuestion == question)
+    }
+
+    /// Apagar Latte y que empiece otro Claude en el mismo ciclo: los observadores solo ven el
+    /// resultado, y ese otro Claude también cuenta.
+    @Test func anotherClaudeCountsEvenInTheSameCycle() async {
+        preferences.claudeAutoStart = true
+        let wake = makeWake()
+        await settle()
+        claude.working = .code
+        while !wake.isClaudeHolding { await Task.yield() }
+        wake.deactivate()
+        claude.working = .app
+        await settle()
+        #expect(wake.isClaudeHolding)
+    }
+
     // MARK: El «no»
 
     @Test func notNowSilencesThatClaude() async {

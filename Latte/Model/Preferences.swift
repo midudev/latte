@@ -74,11 +74,11 @@ final class Preferences {
         }
     }
 
+    /// Duraciones rápidas de una sesión (minutos). 0 = sin límite.
+    static let durationOptions = [0, 15, 30, 60, 120, 240, 480]
+
     /// Presets de inicio del salvapantallas (segundos). 0 = el de macOS.
     static let oledDelayOptions = [0, 30, 60, 120, 300, 600, 900, 1800]
-
-    /// Margen tras terminar Claude antes de dejar dormir al Mac (minutos).
-    static let claudeGraceMinutes = 15
 
     // MARK: - Persistencia
 

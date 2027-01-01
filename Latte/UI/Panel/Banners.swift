@@ -6,7 +6,7 @@ struct Banners: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            if wake.claudeNeedsAnswer {
+            if wake.claudeQuestion != nil {
                 ClaudeQuestion()
             }
 
@@ -79,7 +79,7 @@ private struct ClaudeQuestion: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.callout.weight(.semibold))
-                    Text("Keep your Mac awake until it finishes, plus \(Preferences.claudeGraceMinutes) minutes?")
+                    Text("Keep your Mac awake until it finishes, plus \(ClaudePolicy.graceMinutes) minutes?")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

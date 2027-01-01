@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import OSLog
 
 /// Atajo de teclado global mediante Carbon (no necesita permisos de accesibilidad).
 final class HotKeyCenter {
@@ -30,7 +31,7 @@ final class HotKeyCenter {
         installHandlerIfNeeded()
         let id = EventHotKeyID(signature: OSType(0x4C41_5454), id: 1) // 'LATT'
         let status = RegisterEventHotKey(combo.keyCode, combo.modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
-        if status != noErr { NSLog("Latte: couldn't register the shortcut (\(status))") }
+        if status != noErr { Logger(category: "hotkey").error("Couldn't register the shortcut: \(status)") }
     }
 
     private func installHandlerIfNeeded() {
@@ -59,7 +60,8 @@ extension HotKeyCombo {
         if flags.contains(.command) { carbon |= UInt32(cmdKey); symbols += "⌘" }
 
         let key = functionKeys[keyCode] ?? specialKeys[keyCode]
-            ?? (event.charactersIgnoringModifiers ?? "").uppercased()
+            // Sin ⇧ tampoco: ⇧⌘1 es «⇧⌘1», no «⇧⌘!».
+            ?? (event.characters(byApplyingModifiers: []) ?? "").uppercased()
         guard !key.isEmpty else { return nil }
         return HotKeyCombo(keyCode: keyCode, modifiers: carbon, display: symbols + key)
     }
