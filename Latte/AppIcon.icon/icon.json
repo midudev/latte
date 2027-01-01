@@ -1,25 +1,38 @@
 {
-  "fill": {
-    "linear-gradient": [
-      "display-p3:1.00000,0.66667,0.20000,1.00000",
-      "display-p3:1.00000,0.35294,0.12157,1.00000"
-    ]
-  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "display-p3:1.00000,0.66667,0.20000,1.00000",
+          "display-p3:1.00000,0.35294,0.12157,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "display-p3:0.27000,0.14500,0.08600,1.00000",
+          "display-p3:0.10500,0.05200,0.03500,1.00000"
+        ]
+      }
+    }
+  ],
   "groups": [
     {
       "layers": [
         {
-          "image-name": "heart.svg",
-          "name": "heart"
+          "image-name": "milk.svg",
+          "name": "milk"
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.25
       },
       "translucency": {
-        "enabled": true,
-        "value": 0.15
+        "enabled": false,
+        "value": 0.2
       }
     },
     {
@@ -30,17 +43,61 @@
           "glass": false
         },
         {
+          "image-name": "wall.svg",
+          "name": "wall",
+          "glass": false
+        },
+        {
           "image-name": "cup.svg",
           "name": "cup"
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.8
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.2
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "well.svg",
+          "name": "well",
+          "opacity": 0.14,
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "display-p3:1.00000,0.62000,0.36000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "saucer.svg",
+          "name": "saucer",
+          "opacity": 0.34,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "display-p3:1.00000,0.62000,0.36000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
       "translucency": {
         "enabled": true,
-        "value": 0.15
+        "value": 0.5
       }
     }
   ],
