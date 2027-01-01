@@ -24,15 +24,18 @@ struct WakeControllerBatteryTests {
     let preferences: Preferences
     let claude = FakeClaudeActivity()
     let battery = FakeBattery(level: 10, onAC: false)
+    let clock = TestClock()
     let wake: WakeController
 
     init() {
-        let defaults = UserDefaults(suiteName: "LatteTests.\(UUID().uuidString)")!
-        preferences = Preferences(defaults: defaults)
+        preferences = Preferences(defaults: .temporary())
         preferences.lowBatteryEnabled = true
         preferences.lowBatteryThreshold = 20
         preferences.claudeWatch = true
-        wake = WakeController(preferences: preferences, claude: claude, battery: battery)
+        wake = WakeController(
+            preferences: preferences, claude: claude, battery: battery,
+            clock: { [clock] in clock.now }
+        )
     }
 
     private func settle() async {
@@ -94,6 +97,57 @@ struct WakeControllerBatteryTests {
         claude.working = .code
         await settle()
         preferences.lowBatteryEnabled = false
+        await settle()
+        #expect(wake.isClaudeHolding)
+    }
+
+    // MARK: Margen con batería baja
+
+    /// Latte activo por Claude se pausa por batería baja y, ya en pausa, Claude termina.
+    private func finishClaudeOnLowBattery() async {
+        preferences.claudeAutoStart = true
+        battery.status?.level = 50
+        await settle()
+        claude.working = .code
+        await settle()
+        #expect(wake.isActive)
+        battery.status?.level = 10
+        await settle()
+        claude.working = nil
+        await settle()
+        #expect(!wake.isActive)
+    }
+
+    /// Al conectar el cargador horas después, Latte ni se reactiva ni avisa de que termina.
+    @Test func graceExpiredOnLowBatteryIsForgottenWhenPluggingIn() async {
+        var ended = 0
+        wake.onSessionEnded = { _ in ended += 1 }
+        await finishClaudeOnLowBattery()
+
+        clock.advance(minutes: 180)
+        battery.plugIn()
+        await settle()
+        #expect(!wake.isActive)
+        wake.tick()
+        #expect(ended == 0)
+    }
+
+    /// El Mac despierta con batería baja y el margen vencido: Latte ya estaba en pausa.
+    @Test func wakingOnLowBatteryDoesNotAnnounceTheEnd() async {
+        var ended = 0
+        wake.onSessionEnded = { _ in ended += 1 }
+        await finishClaudeOnLowBattery()
+
+        clock.advance(minutes: 180)
+        wake.tick()
+        #expect(wake.claudeHold == nil)
+        #expect(ended == 0)
+    }
+
+    @Test func graceStillRunningResumesWhenPluggingIn() async {
+        await finishClaudeOnLowBattery()
+        clock.advance(minutes: 5)
+        battery.plugIn()
         await settle()
         #expect(wake.isClaudeHolding)
     }

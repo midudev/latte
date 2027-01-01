@@ -11,8 +11,7 @@ struct WakeControllerQuestionTests {
     let clock = TestClock()
 
     init() {
-        let defaults = UserDefaults(suiteName: "LatteTests.\(UUID().uuidString)")!
-        preferences = Preferences(defaults: defaults)
+        preferences = Preferences(defaults: .temporary())
         preferences.lowBatteryEnabled = false
         preferences.claudeWatch = true
         preferences.claudeAutoStart = false
@@ -142,6 +141,46 @@ struct WakeControllerQuestionTests {
 
         clock.advance(minutes: 2)
         wake.tick()
+        await settle()
+        #expect(wake.claudeQuestion != nil)
+    }
+
+    /// En automático nadie vuelve a preguntar: si el «no» caducara, Latte se encendería solo.
+    @Test func turningOffInAutomaticModeLastsUntilClaudeFinishes() async {
+        preferences.claudeAutoStart = true
+        let wake = makeWake()
+        await settle()
+        claude.working = .code
+        await settle()
+        #expect(wake.isClaudeHolding)
+        wake.toggle()
+        await settle()
+
+        clock.advance(minutes: 120)
+        wake.tick()
+        await settle()
+        #expect(!wake.isActive)
+
+        claude.working = nil
+        await settle()
+        claude.working = .code
+        await settle()
+        #expect(wake.isClaudeHolding)
+    }
+
+    /// Claude Code termina mientras la app sigue: el «no» a Claude Code ya se ha cumplido.
+    @Test func declineEndsWhenOnlyTheAppKeepsWorking() async {
+        let wake = makeWake()
+        await settle()
+        claude.working = .code
+        await settle()
+        wake.declineClaude()
+        await settle()
+
+        claude.working = .app
+        await settle()
+        #expect(wake.claudeDeclined == nil)
+        claude.working = .code
         await settle()
         #expect(wake.claudeQuestion != nil)
     }

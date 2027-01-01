@@ -17,8 +17,7 @@ struct WakeControllerTimeTests {
     let wake: WakeController
 
     init() {
-        let defaults = UserDefaults(suiteName: "LatteTests.\(UUID().uuidString)")!
-        preferences = Preferences(defaults: defaults)
+        preferences = Preferences(defaults: .temporary())
         preferences.lowBatteryEnabled = false
         preferences.claudeWatch = true
         preferences.claudeAutoStart = true

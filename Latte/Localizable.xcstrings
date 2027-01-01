@@ -1454,16 +1454,6 @@
         }
       }
     },
-    "Waiting for Claude · until %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esperando a Claude · hasta las %@"
-          }
-        }
-      }
-    },
     "When Claude starts working" : {
       "localizations" : {
         "es" : {

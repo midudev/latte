@@ -88,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     #if DEBUG
-    /// Argumentos para capturas y pruebas: --activate, --claude, --show-panel, --show-settings=<pane>, --show-hud, --close-after=<s>
+    /// Argumentos para capturas y pruebas: --activate, --show-panel, --show-settings=<pane>, --show-hud, --close-after=<s>
     private func handleDebugArguments() {
         let arguments = ProcessInfo.processInfo.arguments
         func value(_ key: String) -> String? {
@@ -97,7 +97,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let mode = value("mode").flatMap(WakeMode.init(rawValue:)) { preferences.mode = mode }
         if let minutes = value("activate").flatMap(Int.init) { wake.start(minutes: minutes) }
         else if arguments.contains("--activate") { wake.start(minutes: 0) }
-        if arguments.contains("--claude") { wake.keepAwakeForClaude() }
         if arguments.contains("--show-panel") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.statusBar?.showPanel() }
         }
