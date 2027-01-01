@@ -52,7 +52,7 @@ xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Release -derive
   MARKETING_VERSION="$MARKETING" CURRENT_PROJECT_VERSION="$BUILD" \
   ${sign[@]+"${sign[@]}"} -quiet clean build
 codesign --verify --deep --strict "$APP"
-echo "  $(lipo -archs "$APP/Contents/MacOS/Latte") · $(codesign -dvv "$APP" 2>&1 | awk -F= '/^Authority/ {print $2; exit}' | grep . || echo 'firma ad hoc')"
+echo "  $(lipo -archs "$APP/Contents/MacOS/Latte") · $(codesign -dvv "$APP" 2>&1 | awk -F= '/^Authority/ && !n++ {print $2}' | grep . || echo 'firma ad hoc')"
 
 rm -rf "$DIST" && mkdir -p "$DIST"
 if (( ${#notary[@]} )); then
