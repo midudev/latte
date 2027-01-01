@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Latte
 
 /// Lectura del bloque `KERN_PROCARGS2` sin convertir el entorno en texto.
 struct ProcessArgumentsTests {

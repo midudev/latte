@@ -8,17 +8,10 @@ enum LatteApp {
     static func main() {
         useSpaceEfficientMalloc()
         let app = NSApplication.shared
-        // Como anfitriona de las pruebas, Latte no arranca: con los ajustes del usuario
-        // vigilaría a Claude y enviaría notificaciones mientras corren los tests.
-        let delegate = isTestHost ? nil : AppDelegate()
+        let delegate = AppDelegate()
         app.delegate = delegate
         app.mainMenu = mainMenu()
         withExtendedLifetime(delegate) { app.run() }
-    }
-
-    private static var isTestHost: Bool {
-        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-            || ProcessInfo.processInfo.environment["XCTestSessionIdentifier"] != nil
     }
 
     /// Malloc en modo «ahorro de memoria» (unos 3 MB menos en reposo y 9 MB menos tras usar

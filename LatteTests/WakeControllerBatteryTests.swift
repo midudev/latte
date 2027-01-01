@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import Testing
-@testable import Latte
 
 /// Batería simulada: el test decide el nivel y si está conectado el cargador.
 @Observable

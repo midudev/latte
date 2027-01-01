@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Latte
 
 /// Identificación de Claude Code entre los procesos de Node, Bun y los ejecutables nativos.
 struct ClaudeCodeProcessTests {

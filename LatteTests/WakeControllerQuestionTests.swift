@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Latte
 
 /// La pregunta sobre Claude se abre cada vez que pasa a estar pendiente y solo se acepta
 /// la respuesta a la pregunta abierta.

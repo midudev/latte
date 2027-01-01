@@ -6,24 +6,36 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXContainerItemProxy section */
-		LA7E00000000000000000015 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = LA7E00000000000000000009 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = LA7E00000000000000000006;
-			remoteInfo = Latte;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXFileReference section */
 		LA7E00000000000000000001 /* Latte.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Latte.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		LA7E00000000000000000010 /* LatteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LatteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		LA7E00000000000000000015 /* Exceptions for "Latte" folder in "LatteTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Model/Models.swift,
+				Model/Preferences.swift,
+				Model/WakeController.swift,
+				System/AppTriggerMonitor.swift,
+				System/BatteryMonitor.swift,
+				System/ClaudeActivityMonitor.swift,
+				System/HotKeyCenter.swift,
+				System/Observer.swift,
+				System/PowerAssertion.swift,
+				System/ScreenSaverController.swift,
+			);
+			target = LA7E00000000000000000017 /* LatteTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		LA7E00000000000000000002 /* Latte */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				LA7E00000000000000000015 /* Exceptions for "Latte" folder in "LatteTests" target */,
+			);
 			path = Latte;
 			sourceTree = "<group>";
 		};
@@ -106,7 +118,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				LA7E00000000000000000016 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				LA7E00000000000000000011 /* LatteTests */,
@@ -133,7 +144,6 @@
 					};
 					LA7E00000000000000000017 = {
 						CreatedOnToolsVersion = 27.2;
-						TestTargetID = LA7E00000000000000000006;
 					};
 				};
 			};
@@ -192,14 +202,6 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		LA7E00000000000000000016 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = LA7E00000000000000000006 /* Latte */;
-			targetProxy = LA7E00000000000000000015 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin XCBuildConfiguration section */
 		LA7E0000000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -211,6 +213,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COMPILATION_CACHE_ENABLE_CACHING = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -326,7 +329,6 @@
 		LA7E00000000000000000019 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -335,15 +337,14 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.latte.LatteTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Latte.app/Contents/MacOS/Latte";
 			};
 			name = Debug;
 		};
 		LA7E0000000000000000001A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -352,8 +353,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.latte.LatteTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Latte.app/Contents/MacOS/Latte";
 			};
 			name = Release;
 		};

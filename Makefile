@@ -1,12 +1,12 @@
 APP := build/Latte.app
 DERIVED := build/DerivedData
 
-.PHONY: build debug run install dmg release clean
+.PHONY: build debug test run install dmg release clean
 
-## Compila la versión Release en build/Latte.app
+## Compila la versión Release en build/Latte.app, solo para este Mac (el DMG es universal)
 build:
 	xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Release \
-		-derivedDataPath $(DERIVED) build | grep -E "error:|warning:|BUILD" || true
+		-derivedDataPath $(DERIVED) ONLY_ACTIVE_ARCH=YES build | grep -E "error:|warning:|BUILD" || true
 	rm -rf $(APP)
 	cp -R $(DERIVED)/Build/Products/Release/Latte.app $(APP)
 	@echo "→ $(APP)"
@@ -17,6 +17,15 @@ debug:
 		-derivedDataPath $(DERIVED) build | grep -E "error:|warning:|BUILD" || true
 	-pkill -x Latte
 	$(DERIVED)/Build/Products/Debug/Latte.app/Contents/MacOS/Latte --show-panel &
+
+## Ejecuta los tests. Solo compila Model/, System/ y LatteTests/, sin la interfaz ni abrir
+## Latte, y los lanza con xctest: xcodebuild tarda varios segundos más en arrancarlos.
+test:
+	@xcodebuild -project Latte.xcodeproj -scheme Latte -configuration Debug \
+		-destination "platform=macOS,arch=$$(uname -m)" -derivedDataPath $(DERIVED) -quiet build-for-testing
+	@out=$$(xcrun xctest $(DERIVED)/Build/Products/Debug/LatteTests.xctest 2>&1); status=$$?; \
+		echo "$$out" | grep -E "recorded an issue|failed|error:|Test run with" || { echo "$$out"; exit 1; }; \
+		exit $$status
 
 ## Abre la versión Release
 run: build

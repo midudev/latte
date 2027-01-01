@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import Testing
-@testable import Latte
 
 /// Actividad de Claude simulada: sin procesos reales ni instalación de Claude.
 @Observable
