@@ -34,14 +34,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         hosting.sceneBridgingOptions = [.toolbars]
 
         let window = NSWindow(contentViewController: hosting)
-        window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 720, height: 540))
+        window.setContentSize(NSSize(width: 720, height: 600))
         // Centrada la primera vez; después, donde la dejó el usuario.
         window.center()
-        window.setFrameAutosaveName("LatteSettings")
+        window.setFrameAutosaveName("LatteSettingsWindow")
         window.delegate = self
         titleObserver = Observer({ [navigation] in navigation.selection.title }) { [weak window] title in
             window?.title = title

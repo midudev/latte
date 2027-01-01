@@ -18,7 +18,6 @@ struct ShortcutRecorder: View {
                     .font(.system(.body, design: .rounded).weight(.medium))
                     .frame(minWidth: 110)
             }
-            .buttonStyle(.glass)
             .tint(isRecording ? .accentColor : nil)
 
             if combo != nil, !isRecording {

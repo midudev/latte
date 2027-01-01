@@ -1,72 +1,96 @@
-import Observation
 import SwiftUI
-
-enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, oled, automation, about
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .general: String(localized: "General")
-        case .oled: String(localized: "OLED mode")
-        case .automation: String(localized: "Automation")
-        case .about: String(localized: "About")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .general: "gearshape.fill"
-        case .oled: "sparkles.tv.fill"
-        case .automation: "wand.and.stars"
-        case .about: "cup.and.saucer.fill"
-        }
-    }
-
-    var colors: [Color] {
-        switch self {
-        case .general: [Color(white: 0.62), Color(white: 0.45)]
-        case .oled: WakeMode.screenSaver.colors
-        case .automation: [Color(red: 0.36, green: 0.83, blue: 0.55), Color(red: 0.13, green: 0.62, blue: 0.40)]
-        case .about: WakeMode.display.colors
-        }
-    }
-}
-
-@Observable
-final class SettingsNavigation {
-    var selection: SettingsPane = .general
-}
 
 struct SettingsView: View {
     @Environment(SettingsNavigation.self) private var navigation
 
     var body: some View {
-        @Bindable var navigation = navigation
-
         NavigationSplitView {
-            List(SettingsPane.allCases, selection: Binding($navigation.selection)) { pane in
-                Label {
-                    Text(pane.title)
-                } icon: {
-                    SettingsIcon(symbol: pane.symbol, colors: pane.colors, size: 22)
-                }
-                .tag(pane)
-            }
-            .frame(minWidth: 200)
-            .navigationSplitViewColumnWidth(min: 200, ideal: 210, max: 260)
-            .toolbar(removing: .sidebarToggle)
+            SettingsSidebar()
+                // Sin el mínimo explícito, la columna se queda más estrecha y corta los nombres.
+                .frame(minWidth: 215)
+                .navigationSplitViewColumnWidth(215)
+                .toolbar(removing: .sidebarToggle)
         } detail: {
-            Group {
-                switch navigation.selection {
-                case .general: GeneralSettings()
-                case .oled: OLEDSettings()
-                case .automation: AutomationSettings()
-                case .about: AboutView()
-                }
+            switch navigation.selection {
+            case .general: GeneralSettings()
+            case .menuBar: MenuBarSettings()
+            case .shortcut: ShortcutSettings()
+            case .oled: OLEDSettings()
+            case .apps: AppsSettings()
+            case .claude: ClaudeSettings()
+            case .battery: BatterySettings()
+            case .about: AboutView()
             }
         }
-        .frame(minWidth: 700, minHeight: 520)
+        .frame(width: 720)
+        .frame(minHeight: 480)
+    }
+}
+
+/// Apartados agrupados por tema y, al buscar, solo los que contienen lo buscado.
+private struct SettingsSidebar: View {
+    @Environment(SettingsNavigation.self) private var navigation
+
+    @State private var query = ""
+
+    var body: some View {
+        @Bindable var navigation = navigation
+        let matches = SettingsPane.matches(query)
+
+        // Las secciones y filas son las mismas al buscar: si se cambiaran por otra lista, se
+        // perdería la selección y los ajustes saltarían de apartado.
+        List(selection: Binding($navigation.selection)) {
+            section(.general, .menuBar, .shortcut, .oled, in: matches)
+            section(title: "Automation", .apps, .claude, .battery, in: matches)
+            section(.about, in: matches)
+        }
+        .overlay {
+            if matches.isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+        .searchable(text: $query, placement: .sidebar, prompt: "Search")
+        // Abre el primer resultado al escribir, salvo que el apartado a la vista ya sea uno.
+        .onChange(of: query) {
+            let panes = SettingsPane.matches(query).map(\.pane)
+            if let first = panes.first, !panes.contains(navigation.selection) { navigation.selection = first }
+        }
+    }
+
+    @ViewBuilder
+    private func section(
+        title: LocalizedStringKey? = nil, _ panes: SettingsPane..., in matches: [SettingsPane.Match]
+    ) -> some View {
+        let visible = matches.filter { panes.contains($0.pane) }
+        if !visible.isEmpty {
+            Section {
+                ForEach(visible) { match in
+                    SettingsRow(pane: match.pane, contents: match.contents).tag(match.pane)
+                }
+            } header: {
+                if let title { Text(title) }
+            }
+        }
+    }
+}
+
+private struct SettingsRow: View {
+    var pane: SettingsPane
+    var contents: [String]
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(pane.title)
+                ForEach(contents, id: \.self) { text in
+                    Text(text)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+        } icon: {
+            SettingsIcon(symbol: pane.symbol, colors: pane.colors, size: 22)
+        }
     }
 }

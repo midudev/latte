@@ -24,11 +24,6 @@ struct GeneralSettings: View {
                     set: setLaunchAtLogin
                 ))
                 Toggle("Turn on when Latte opens", isOn: $preferences.activateOnLaunch)
-                Picker("Main button duration", selection: $preferences.lastDuration) {
-                    ForEach(durationOptions, id: \.self) { minutes in
-                        Text(minutes == 0 ? String(localized: "No limit") : Format.duration(minutes: minutes)).tag(minutes)
-                    }
-                }
             } header: {
                 Text("Startup")
             } footer: {
@@ -43,28 +38,15 @@ struct GeneralSettings: View {
                 }
             }
 
-            Section("Menu bar") {
-                Picker("Clicking the icon", selection: $preferences.clickAction) {
-                    ForEach(ClickAction.allCases) { action in
-                        Text(action.title).tag(action)
+            Section("Sessions") {
+                Picker(selection: $preferences.lastDuration) {
+                    ForEach(durationOptions, id: \.self) { minutes in
+                        Text(minutes == 0 ? String(localized: "No limit") : Format.duration(minutes: minutes)).tag(minutes)
                     }
+                } label: {
+                    Text("Main button duration")
+                    Text("Also used by the keyboard shortcut and when Latte turns on as it opens.")
                 }
-                LabeledContent("Right-click or ⌥-click") {
-                    Text(preferences.clickAction == .openPanel ? "Turn on or off" : "Show panel")
-                        .foregroundStyle(.secondary)
-                }
-                Toggle("Show time remaining next to the icon", isOn: $preferences.showTimeInMenuBar)
-            }
-
-            Section {
-                LabeledContent("Turn on or off") {
-                    ShortcutRecorder(combo: $preferences.hotKey)
-                }
-                Toggle("Show an onscreen indicator when using the shortcut", isOn: $preferences.showHUD)
-            } header: {
-                Text("Global keyboard shortcut")
-            } footer: {
-                Text("Works in any app, without accessibility permissions.")
             }
 
             Section("Notifications") {
